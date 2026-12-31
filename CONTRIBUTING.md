@@ -14,17 +14,18 @@ Jangan lampirkan API key atau video pribadi.
 
 Untuk perubahan besar, buka issue dulu supaya arahnya disepakati sebelum Anda menulis kode.
 
-Anda membutuhkan Windows, Git, Python 3.12, Rust, dan [GitHub CLI](https://cli.github.com).
+Anda membutuhkan Git, Python 3.12, Rust, dan [GitHub CLI](https://cli.github.com). Untuk build Windows/Android dipakai Windows; untuk Linux lihat [docs/LINUX.md](docs/LINUX.md).
 
 ```bash
 git clone https://github.com/nodatanotdev/CapCraft.git
 cd capcraft
 ```
 
-FFmpeg, whisper, dan model tidak disimpan di git. Nama rilisnya tercatat sebagai `tag` di `alat/bahan.json`; ganti `TAG` di bawah dengan nilai itu:
+FFmpeg, whisper, dan model tidak disimpan di git. Nama rilisnya tercatat sebagai `tag` di `alat/bahan.json`; ganti `TAG` di bawah dengan nilai itu. Di repo ini bahan diambil dari rilis upstream (sama seperti workflow rilis), dan `alat/bahan.py` memeriksa sidik sha256-nya terhadap `alat/bahan.json`:
 
 ```bash
-gh release download TAG -R nodatanotdev/CapCraft -p capcraft-bahan.zip -D target
+mkdir -p target
+curl -fsSL -o target/capcraft-bahan.zip "https://github.com/thumanggors/cancut/releases/download/TAG/cancut-bahan.zip"
 python alat/bahan.py buka target/capcraft-bahan.zip
 cargo run --release
 ```

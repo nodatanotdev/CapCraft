@@ -42,8 +42,8 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 
 - Target Linux memakai eframe X11 + Wayland, dialog file rfd lewat xdg-desktop-portal.
 - Drag-and-drop file media dari file manager didukung. Di sesi Wayland, CapCraft memakai XWayland bila `DISPLAY` tersedia karena backend Wayland winit 0.30 belum mengirim event file yang dijatuhkan.
-- Tombol jendela minimize/maximize/close digambar sendiri bergaya minimalis garis tipis di kanan agar konsisten di GNOME/Zorin; Di layar proyek tombol jendela menyatu dalam satu bar dengan logo, Menu, nama proyek, tema, pengaturan, dan Ekspor; bar bisa diseret dan diklik dua kali untuk maximize/restore.
-- Pembaruan otomatis upstream dimatikan di Linux; pasang `.deb` baru secara manual.
+- Tombol jendela minimize/maximize/close digambar sendiri bergaya minimalis garis tipis di kanan agar konsisten di GNOME/Zorin. Di layar proyek tombol jendela menyatu dalam satu bar dengan logo, Menu, nama proyek, tema, pengaturan, dan Ekspor; bar bisa diseret dan diklik dua kali untuk maximize/restore.
+- Pembaruan otomatis dimatikan di Linux; pasang `.deb` baru secara manual.
 - Warna aksen bisa dipilih di Pengaturan (cyan, biru, ungu, pink, merah, oranye, kuning, hijau) dan tersimpan; tema gelap/terang/sistem tetap terpisah.
 - Pengaturan shortcut bisa diganti di Pengaturan; default C untuk cut, D untuk hapus, S dan Delete/Backspace tetap alias. Shortcut CapCut yang aksinya ada juga masuk: Ctrl+B potong, Ctrl+Shift+B potong semua track, B mode pisau, A mode pilih, Ctrl+Shift+D hapus rapatkan, I/O awal/akhir blok, T teks, Ctrl+S simpan, Ctrl+=/- zoom timeline.
 - Seleksi marquee seperti Photoshop/desktop: seret cursor di timeline membentuk kotak, klip/sequence yang kena kotak terpilih dan highlight-nya menetap setelah mouse dilepas, sedangkan kotaknya hilang; blok berikutnya mengganti pilihan. D menghapus klip terpilih, Ctrl+Shift+D atau Shift+Delete menghapus dan merapatkan, Esc membatalkan, klik biasa memilih satu klip. Rentang I/O tetap ada (I awal, O akhir, Shift+B alias akhir) untuk menghapus isi rentang waktu. Alt+seret atau seret bilah nama klip untuk memindahkan klip.

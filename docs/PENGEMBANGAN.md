@@ -2,8 +2,8 @@
 
 Editor video Windows, Android, dan Linux (desktop) berbahasa Indonesia, ditulis dengan Rust. Paket `.deb` Linux resmi masih direncanakan — lihat [RENCANA-LINUX.md](RENCANA-LINUX.md).
 
-- Menjalankan: `cargo run --release`, atau pasang `dist/CapCraft-Setup-0.5.0.exe`.
-- HP Android 10 ke atas (arm64): pasang `dist/CapCraft-0.5.0.apk`.
+- Menjalankan: `cargo run --release`, atau pasang installer hasil build di `dist/` (mis. `CapCraft-Setup-<versi>.exe`).
+- HP Android 10 ke atas (arm64): pasang APK hasil build di `dist/` (mis. `CapCraft-<versi>.apk`).
 - Baris perintah: `capcraft --help`.
 - Tata letak: panel bahan di kiri (Media, Audio, Teks, Stiker, Efek, Transisi, Subtitle, Filter, Penyesuaian, Agent AI), pemutar di tengah, pengaturan klip di kanan, timeline di bawah. Di HP (`src/ui/ponsel.rs`): pemutar di atas, timeline dengan garis putar diam di tengah, dan deretan alat di dasar layar yang berganti menjadi alat klip saat sebuah klip dipilih.
 - Rasio: proyek baru mengikuti ukuran klip pertama ("Asli") sampai rasio lain dipilih.
@@ -48,8 +48,8 @@ Setiap push ke GitHub menjadi versi baru untuk semua pengguna. `.github/workflow
 
 Cara memakainya:
 
-1. Jalankan `Kirim ke GitHub.cmd` (klik dua kali). Pertama kali ia meminta masuk ke GitHub, membuat proyek **publik**, memasang kunci rilis sebagai GitHub Secrets, dan mengunggah bahan besar dari `vendor/` sebagai rilis tersendiri. `python alat/github.py --periksa` menampilkan file yang akan dikirim tanpa mengirim apa pun.
-2. Sesudah itu, setiap kali ada perubahan, jalankan lagi file yang sama atau push seperti biasa ke cabang `main`. Folder ini (`app/`) harus menjadi akar proyek GitHub-nya.
+1. Pertama kali, pasang kunci rilis sebagai GitHub Secrets (`RILIS_KUNCI`, `ANDROID_P12`, `ANDROID_SANDI`) lewat Settings → Secrets → Actions di GitHub. Bahan besar (FFmpeg, whisper, dan model) tidak disimpan di git: workflow rilis mengunduhnya dari rilis upstream dan memeriksa sidik sha256-nya terhadap `alat/bahan.json`. Untuk menyiapkan repo sendiri dari nol, `Kirim ke GitHub.cmd` melakukan semuanya (login GitHub, repo **publik**, secrets, dan unggahan bahan); `python alat/github.py --periksa` menampilkan file yang akan dikirim tanpa mengirim apa pun.
+2. Sesudah itu, setiap push ke cabang `main` menjadi rilis baru (bagian atas halaman ini). Folder proyek ini harus menjadi akar repo GitHub-nya.
 3. Bagikan `https://github.com/NAMA/PROYEK/releases/latest` ke pengguna. Pemasangan pertama harus dari sana, karena alamat pembaruan ditanam saat GitHub membuatnya. CapCraft lama tanpa alamat bisa diisi di Pengaturan > Pembaruan.
 
 Nomor versinya `<mayor>.<minor>` dari `Cargo.toml` ditambah nomor urut push. Teks "yang baru" diambil dari `installer/catatan-rilis.txt`. Bila `assets/google.txt` sudah diisi, kirimlah lewat `Kirim ke GitHub.cmd`: isinya dijadikan GitHub Secret dan tidak ikut ke kode publik.
