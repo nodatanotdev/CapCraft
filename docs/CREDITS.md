@@ -4,6 +4,9 @@ Proyek aslinya dibuat oleh thumanggors / Vexana Digital dan berlisensi MIT.
 CapCraft adalah pengembangan dan penggantian nama dari proyek tersebut; atribusi asli ini dipertahankan sesuai lisensi.
 Lihat `LICENSE` dan `LISENSI.md` untuk kredit serta lisensi komponen lain.
 
+Pengembangan lanjutan, penggantian nama menjadi CapCraft, dan pemeliharaan
+proyek ini dilakukan oleh **nodatanotdev**.
+
 Kontribusi port Linux dan website download dalam proyek ini dibuat oleh
 **dimashieron**, dibantu **[Muse](https://muse.ai)**.
 

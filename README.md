@@ -6,13 +6,11 @@
 
 **Editor video gratis dan open source untuk Windows, Android, dan Linux, berbahasa Indonesia. Ekspor tanpa watermark, tanpa wajib punya akun.**
 
-[![Rilis](https://img.shields.io/github/v/release/nodatanotdev/CapCraft?label=rilis)](https://github.com/nodatanotdev/CapCraft/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/nodatanotdev/CapCraft/rilis.yml?branch=main&label=build)](https://github.com/nodatanotdev/CapCraft/actions/workflows/rilis.yml)
-[![Lisensi MIT](https://img.shields.io/github/license/nodatanotdev/CapCraft?label=lisensi)](LICENSE)
+<a href="https://github.com/nodatanotdev/CapCraft/releases/latest"><img src="https://img.shields.io/github/v/release/nodatanotdev/CapCraft?label=rilis&color=5865F2" alt="rilis"></a> <a href="https://github.com/nodatanotdev/CapCraft/releases"><img src="https://img.shields.io/github/downloads/nodatanotdev/CapCraft/total?label=unduhan&color=2EA44F" alt="unduhan"></a> <a href="https://github.com/nodatanotdev/CapCraft/stargazers"><img src="https://img.shields.io/github/stars/nodatanotdev/CapCraft?label=stars&style=flat&color=E3B341&logo=github&logoColor=white" alt="stars"></a> <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/rust-2024_edition-F46623?&logo=rust&logoColor=white" alt="rust"></a> <a href="https://github.com/emilk/egui"><img src="https://img.shields.io/badge/ui-egui_%2F_wgpu-E83E8C?" alt="egui dan wgpu"></a> <a href="https://github.com/nodatanotdev/CapCraft/releases/latest"><img src="https://img.shields.io/badge/platform-Windows_%7C_Android_%7C_Linux-0969DA?" alt="Windows, Android, dan Linux"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/nodatanotdev/CapCraft?label=lisensi&color=D73A49" alt="lisensi"></a> <a href="https://github.com/nodatanotdev/CapCraft/forks"><img src="https://img.shields.io/github/forks/nodatanotdev/CapCraft?label=forks&style=flat&color=8250DF&logo=github&logoColor=white" alt="forks"></a> <a href="https://github.com/nodatanotdev/CapCraft/issues"><img src="https://img.shields.io/github/issues/nodatanotdev/CapCraft?label=issues&color=BF8700" alt="issues"></a> <a href="https://github.com/nodatanotdev/CapCraft/actions/workflows/rilis.yml"><img src="https://img.shields.io/github/actions/workflow/status/nodatanotdev/CapCraft/rilis.yml?branch=main&label=build" alt="build"></a>
 
 Dikembangkan dan dirawat oleh [nodatanotdev](https://github.com/nodatanotdev).
 
-[**Website download**](https://nodatanotdev.github.io/CapCraft/) · [**Windows**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [**Android**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [Linux](docs/LINUX.md) · [English](README.en.md)
+[**Website download**](https://nodatanotdev.github.io/CapCraft/) · [**Windows**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [**Android**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [Linux](docs/LINUX.md) · [Tanya jawab](#tanya-jawab) · [English](README.en.md)
 
 <img src="docs/gambar/demo-filter.gif" width="860" alt="Mengganti filter di CapCraft saat video sedang diputar">
 
@@ -41,10 +39,12 @@ Ambil dari [halaman rilis terbaru](https://github.com/nodatanotdev/CapCraft/rele
 
 | | |
 |---|---|
-| **Pustaka** | 120 efek, 118 filter, 106 transisi, 52 gaya caption |
+| **Edit** | Timeline banyak trek, kurva kecepatan, keyframe, lacak objek, edit video lewat teks |
+| **Tampilan** | 120 efek, 118 filter, 106 transisi, 52 gaya caption, roda warna, HSL, kurva, LUT `.cube` |
+| **Subtitle** | Ucapan jadi teks di perangkat Anda, impor dan simpan SRT |
+| **Gambar** | Hapus latar tanpa layar hijau, retouch wajah, bingkai otomatis |
 | **Suara** | 72 musik dan 71 efek suara yang dibuat dari kode, rekam suara, teks jadi suara |
-| **Subtitle** | Otomatis dari ucapan, impor dan simpan SRT, edit video lewat teks |
-| **Gambar** | Hapus latar, retouch wajah, lacak objek, kurva kecepatan, keyframe |
+| **Agent AI** | Tulis ide videonya, lalu AI pilihan Anda menyusun potongan awal |
 | **Ekspor** | 480p sampai 8K, MP4 atau MOV, H.264 atau HEVC |
 
 <table>
@@ -59,6 +59,8 @@ Ambil dari [halaman rilis terbaru](https://github.com/nodatanotdev/CapCraft/rele
 1. Unduh dari [halaman rilis](https://github.com/nodatanotdev/CapCraft/releases/latest): file `.exe` untuk Windows, atau `.apk` untuk HP Android 10 ke atas (arm64).
 2. Pasang, buka, lalu tekan **Buat proyek** (di HP: **Video baru**).
 3. Masukkan video, potong di timeline, lalu tekan **Ekspor**.
+
+**Tidak bisa dibuka?** [Buat laporan](https://github.com/nodatanotdev/CapCraft/issues) dengan tipe perangkat dan versi Windows atau Android Anda.
 
 ## Linux
 
@@ -93,6 +95,44 @@ Fitur khusus Linux:
 Antarmukanya memakai [egui](https://github.com/emilk/egui). Efek, filter, dan transisi digambar GPU lewat wgpu, dengan compositor yang sama untuk pratinjau dan ekspor. FFmpeg membaca dan menulis video sebagai program terpisah, dan whisper.cpp mengubah ucapan menjadi teks.
 
 Rincian kode, tes, dan cara membuat rilis ada di [catatan pengembangan](docs/PENGEMBANGAN.md).
+
+## Tanya jawab
+
+<details>
+<summary><b>Benar-benar gratis?</b></summary>
+
+<br>
+
+Ya. Kodenya open source dengan lisensi MIT, dan hasil ekspor tidak diberi watermark.
+
+</details>
+
+<details>
+<summary><b>Apakah video saya diunggah?</b></summary>
+
+<br>
+
+Tidak. Edit dan ekspor berjalan di perangkat Anda. Agent AI tidak wajib dipakai, dan hanya mengirim data yang Anda izinkan ke layanan pilihan Anda.
+
+</details>
+
+<details>
+<summary><b>Kenapa muncul peringatan saat memasang?</b></summary>
+
+<br>
+
+Installer Windows belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan. Android meminta izin karena aplikasinya dipasang dari luar Play Store. Unduh CapCraft hanya dari halaman rilis ini.
+
+</details>
+
+<details>
+<summary><b>Apakah terkait dengan CapCut?</b></summary>
+
+<br>
+
+Tidak. CapCraft adalah proyek independen dan tidak terkait dengan CapCut atau ByteDance.
+
+</details>
 
 ## Ikut membantu
 
