@@ -152,6 +152,7 @@ jobs:
         env:
           ANDROID_P12: ${{ secrets.ANDROID_P12 }}
           ANDROID_SANDI: ${{ secrets.ANDROID_SANDI }}
+          RILIS_KUNCI: ${{ secrets.RILIS_KUNCI }}
         run: |
           mkdir -p rahasia
           printf '%s' "$ANDROID_P12" | tr -d ' \t\r\n' > rahasia/android-b64.txt
@@ -161,13 +162,20 @@ jobs:
           sidik=$(sha256sum rahasia/android.p12 | cut -d" " -f1)
           echo "sidik android.p12: $sidik"
           if [ "$sidik" != "3fefa1fd0d4d5f02c7d95642b10f1f5dfccf9351c4c7d0234ccdfd048bf4d5a1" ]; then echo "::error::ANDROID_P12 di GitHub tidak sama dengan file v3 (sidik terpasang $sidik). Tempel ulang HANYA ANDROID_P12 dari CapCraft-salinan-secret-v3.txt."; exit 1; fi
-          CP_SANDI=$(cat rahasia/android-sandi.txt)
           KT="${CAPCRAFT_JDK:-$JAVA_HOME_17_X64}/bin/keytool"
           [ -x "$KT" ] || KT=$(command -v keytool || true)
           if [ -z "$KT" ] || [ ! -x "$KT" ]; then echo "::error::keytool tidak ditemukan (CAPCRAFT_JDK=$CAPCRAFT_JDK JAVA_HOME_17_X64=$JAVA_HOME_17_X64)"; exit 1; fi
           echo "::notice::keytool=$KT"
-          "$KT" -list -keystore rahasia/android.p12 -storetype PKCS12 -storepass "$CP_SANDI" > keytool-list.log 2>&1 || { echo "::error::keytool -list gagal: $(cat keytool-list.log | tr '\n' ' ' | cut -c1-800)"; exit 1; }
-          echo "::notice::keytool -list OK: $(cat keytool-list.log | tr '\n' ' ' | cut -c1-300)"
+          CP_SANDI=$(cat rahasia/android-sandi.txt)
+          ALT_SANDI=$(printf '%s' "$RILIS_KUNCI" | tr -d ' \t\r\n')
+          if "$KT" -list -keystore rahasia/android.p12 -storetype PKCS12 -storepass "$CP_SANDI" > keytool-list.log 2>&1; then
+            echo "::notice::password keystore cocok dari ANDROID_SANDI"
+          elif "$KT" -list -keystore rahasia/android.p12 -storetype PKCS12 -storepass "$ALT_SANDI" > keytool-list.log 2>&1; then
+            echo "::error::password keystore cocok dari RILIS_KUNCI - nilai ANDROID_SANDI dan RILIS_KUNCI kemungkinan tertukar. Build ini dilanjutkan dengan nilai itu, tetapi tukar kembali isi kedua secret sebelum rilis final."
+            CP_SANDI="$ALT_SANDI"; printf '%s' "$CP_SANDI" > rahasia/android-sandi.txt
+          else
+            echo "::error::keytool -list gagal dengan ANDROID_SANDI maupun RILIS_KUNCI: $(cat keytool-list.log | tr '\n' ' ' | cut -c1-500)"; exit 1
+          fi
           "$KT" -importkeystore -srckeystore rahasia/android.p12 -srcstoretype PKCS12 -srcstorepass "$CP_SANDI" -destkeystore rahasia/android-java.p12 -deststoretype PKCS12 -deststorepass "$CP_SANDI" -destkeypass "$CP_SANDI" -srcalias capcraft -destalias capcraft -noprompt > keytool.log 2>&1 || { echo "::error::keytool import gagal: $(cat keytool.log | tr '\n' ' ' | cut -c1-800)"; exit 1; }
           cat keytool.log
           mv rahasia/android-java.p12 rahasia/android.p12
