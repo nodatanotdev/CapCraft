@@ -2,7 +2,7 @@
 
 Port Linux CapCraft untuk Debian/Ubuntu/Zorin x86_64. Port ini awalnya kontribusi komunitas dan kini menjadi bagian dari CapCraft.
 
-> **Status:** paket `.deb` resmi sedang direncanakan dan belum diterbitkan di GitHub Releases — lihat [RENCANA-LINUX.md](RENCANA-LINUX.md). Untuk sekarang, bangun dari source (bagian di bawah).
+> **Status:** paket `.deb` resmi diterbitkan di setiap rilis GitHub (pertama di v0.5.19). Unduh dari halaman rilis terbaru, atau bangun dari source (bagian di bawah). Riwayat implementasi: [RENCANA-LINUX.md](RENCANA-LINUX.md).
 
 ## Build dari source
 
@@ -15,7 +15,7 @@ cargo build --release
 
 ## Pasang paket .deb
 
-Bila file `.deb` sudah tersedia di folder ini (hasil packaging — lihat [RENCANA-LINUX.md](RENCANA-LINUX.md)):
+Unduh `capcraft_<versi>_amd64.deb` dari halaman rilis terbaru, lalu:
 
 ```bash
 sudo apt install ./capcraft_*.deb
