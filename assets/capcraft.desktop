@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=CapCraft
+GenericName=Editor Video
+Comment=Editor video gratis dan open source untuk Windows, Android, dan Linux
+Exec=capcraft %F
+Icon=capcraft
+Terminal=false
+Categories=AudioVideo;Video;Recorder;
+MimeType=video/*;audio/*;image/*;
+Keywords=editor video;video;subtitle;keyframe;
+StartupWMClass=capcraft

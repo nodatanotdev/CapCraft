@@ -6,7 +6,7 @@ Dokumen rencana (belum diimplementasikan). Tujuan akhirnya: setiap rilis GitHub 
 
 - Kode Linux sudah ada di repo: modul sistem Linux (`src/sistem/linux.rs`), target eframe X11 + Wayland, dialog file lewat xdg-desktop-portal, dan drag-and-drop file media (detail di [LINUX.md](LINUX.md)).
 - Port ini sudah pernah terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04 (catatan di LINUX.md). Pengujian di Zorin oleh pengguna masih berjalan.
-- Workflow `.github/workflows/rilis.yml` **belum** punya job Linux: rilis yang terbit (mis. v0.5.18) hanya berisi installer Windows dan APK. Belum ada skrip packaging (`alat/linux.py`, file `.desktop`) di repo.
+- Workflow `.github/workflows/rilis.yml` **belum** punya job Linux: rilis yang terbit (mis. v0.5.18) hanya berisi installer Windows dan APK. Skrip packaging `alat/linux.py` dan `assets/capcraft.desktop` sudah dibuat (Fase 1), tetapi verifikasi pasang bersih di VM dengan binary asli belum dilakukan.
 - Di Linux, FFmpeg adalah paket sistem (`/usr/bin/ffmpeg`), bukan bundel dari `vendor/` seperti di Windows. Model subtitle/AI mengikuti mekanisme unduh aplikasi bila fitur dipakai.
 - Pembaruan di Linux saat ini manual (pasang `.deb` baru menimpa yang lama); mekanisme pembaruan otomatis upstream dimatikan di Linux.
 
@@ -22,6 +22,8 @@ Satu file per rilis: `capcraft_<versi>_amd64.deb` untuk Debian/Ubuntu/Zorin x86_
 ## Rencana tahapan
 
 ### Fase 1 — Skrip packaging lokal (`alat/linux.py`)
+
+Status: skrip dan `assets/capcraft.desktop` selesai dibuat dan diuji merakit `.deb` dengan binary dummy (isi dan control benar); verifikasi pasang bersih di VM Ubuntu 24.04/Debian 12 dengan binary asli masih menyusul sebelum Fase 2.
 
 1. `cargo build --release`, lalu strip binary bila tersedia.
 2. Rakit staging dir sesuai target di atas, tulis `DEBIAN/control` (Package, Version dari `Cargo.toml` + nomor rilis, Section `video`, Depends, Maintainer).

@@ -21,6 +21,8 @@ Bila file `.deb` sudah tersedia di folder ini (hasil packaging — lihat [RENCAN
 sudo apt install ./capcraft_*.deb
 ```
 
+Membuat `.deb` lokal sendiri: setelah `cargo build --release`, jalankan `python alat/linux.py` (membutuhkan `dpkg-deb`). Hasilnya `dist/capcraft_<versi>_amd64.deb`.
+
 Lalu buka **CapCraft** dari menu aplikasi, atau jalankan `capcraft` di terminal.
 
 ## Dependensi
