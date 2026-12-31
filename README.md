@@ -38,7 +38,7 @@ Ganti filter sambil videonya jalan. Pratinjau dan hasil ekspor digambar oleh mes
 |---|---|---|
 | 🪟 Windows | `CapCraft-Setup-<versi>.exe` | Windows 64-bit. Installer belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan. |
 | 🤖 Android | `CapCraft-<versi>.apk` | Android 10 ke atas, arm64. Android akan meminta izin memasang aplikasi dari luar Play Store. |
-| 🐧 Linux | — | Paket `.deb` resmi sedang **direncanakan** ([rencana](docs/RENCANA-LINUX.md)); untuk sekarang bangun dari source ([panduan](docs/LINUX.md)). |
+| 🐧 Linux | `capcraft_<versi>_amd64.deb` | Debian/Ubuntu/Zorin x86_64. Pasang dengan `sudo apt install ./capcraft_<versi>_amd64.deb`, lalu buka dari menu aplikasi. |
 
 Unduh dari [halaman rilis terbaru](https://github.com/nodatanotdev/CapCraft/releases/latest), lalu:
 
@@ -64,14 +64,14 @@ Unduh dari [halaman rilis terbaru](https://github.com/nodatanotdev/CapCraft/rele
 
 **Yang belum ada:**
 
-- Paket `.deb` Linux resmi di halaman rilis (masih rencana, lihat [RENCANA-LINUX.md](docs/RENCANA-LINUX.md)), serta versi macOS dan iOS.
+- Versi macOS dan iOS, serta paket Linux untuk arsitektur selain x86_64.
 - Tampilan dalam bahasa selain Indonesia.
 - Login Google dan sinkronisasi cloud belum aktif di rilis resmi.
 - Kerja tim dalam satu proyek, pustaka templat online, dan pembuatan gambar atau video dengan AI.
 
 ## Linux
 
-CapCraft bisa dibangun dan dijalankan di Linux (Debian, Ubuntu, dan Zorin, x86_64). Paket `.deb` resmi **belum diterbitkan** — perjalanannya direncanakan di [RENCANA-LINUX.md](docs/RENCANA-LINUX.md). Sampai itu tersedia, ikuti [panduan build dari source](docs/LINUX.md).
+Di Linux, CapCraft tersedia sebagai paket `.deb` resmi di [halaman rilis terbaru](https://github.com/nodatanotdev/CapCraft/releases/latest) (Debian/Ubuntu/Zorin, x86_64) — atau bangun dari source; panduannya di [LINUX.md](docs/LINUX.md). Tahapan implementasinya tercatat di [RENCANA-LINUX.md](docs/RENCANA-LINUX.md).
 
 Fitur khusus Linux:
 

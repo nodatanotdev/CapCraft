@@ -40,7 +40,7 @@ Swap filters while the video plays. The preview and the export are drawn by the 
 |---|---|---|
 | 🪟 Windows | `CapCraft-Setup-<version>.exe` | 64-bit Windows. The installer has no publisher certificate yet, so SmartScreen may warn you. |
 | 🤖 Android | `CapCraft-<version>.apk` | Android 10 or newer, arm64. Android will ask for permission to install from outside the Play Store. |
-| 🐧 Linux | — | An official `.deb` is **planned** ([plan](docs/RENCANA-LINUX.md)); build from source for now ([guide](docs/LINUX.md), in Indonesian). |
+| 🐧 Linux | `capcraft_<version>_amd64.deb` | Debian/Ubuntu/Zorin x86_64. Install with `sudo apt install ./capcraft_<version>_amd64.deb`, then open it from the app menu. |
 
 From the [latest release](https://github.com/nodatanotdev/CapCraft/releases/latest), then:
 
@@ -62,11 +62,11 @@ From the [latest release](https://github.com/nodatanotdev/CapCraft/releases/late
 | 🤖 **AI agent** | Describe the video and let your chosen AI assemble a first cut |
 | 📤 **Export** | 480p to 8K, MP4 or MOV, H.264 or HEVC |
 
-**Not there yet:** an official Linux `.deb` in the releases (planned), macOS and iOS builds, other interface languages, Google sign-in and cloud sync in the official release, team editing, online templates, and AI image or video generation.
+**Not there yet:** macOS and iOS builds, Linux packages for architectures other than x86_64, other interface languages, Google sign-in and cloud sync in the official release, team editing, online templates, and AI image or video generation.
 
 ## Linux
 
-CapCraft builds and runs on Linux (Debian, Ubuntu, and Zorin, x86_64) from source today; see [LINUX.md](docs/LINUX.md) (in Indonesian). An official `.deb` in every release is planned — see [RENCANA-LINUX.md](docs/RENCANA-LINUX.md) (in Indonesian).
+On Linux, CapCraft is available as an official `.deb` in the [latest release](https://github.com/nodatanotdev/CapCraft/releases/latest) (Debian/Ubuntu/Zorin, x86_64) — or build from source; see [LINUX.md](docs/LINUX.md) (in Indonesian). The implementation plan is in [RENCANA-LINUX.md](docs/RENCANA-LINUX.md) (in Indonesian).
 
 ## 🧵 How it works
 

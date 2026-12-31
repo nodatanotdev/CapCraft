@@ -1,12 +1,12 @@
 # Rencana Linux: paket `.deb` resmi CapCraft
 
-Dokumen rencana (belum diimplementasikan). Tujuan akhirnya: setiap rilis GitHub CapCraft memuat `capcraft_<versi>_amd64.deb` di samping installer Windows dan APK Android, tanpa mengubah alur rilis yang sudah jalan.
+Dokumen rencana yang sudah selesai diimplementasikan (tersisa verifikasi pasang manual di VM oleh pengguna). Tujuan akhirnya tercapai: setiap rilis GitHub CapCraft memuat `capcraft_<versi>_amd64.deb` di samping installer Windows dan APK Android, tanpa mengubah alur rilis yang sudah jalan.
 
 ## Kondisi sekarang
 
 - Kode Linux sudah ada di repo: modul sistem Linux (`src/sistem/linux.rs`), target eframe X11 + Wayland, dialog file lewat xdg-desktop-portal, dan drag-and-drop file media (detail di [LINUX.md](LINUX.md)).
 - Port ini sudah pernah terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04 (catatan di LINUX.md). Pengujian di Zorin oleh pengguna masih berjalan.
-- Workflow `.github/workflows/rilis.yml` sedang ditambah job Linux (Fase 2/3): paket `.deb` akan ikut terbit di rilis setelah run pertamanya hijau. Skrip packaging `alat/linux.py` dan `assets/capcraft.desktop` sudah dibuat (Fase 1).
+- Workflow `.github/workflows/rilis.yml` mempunyai job `linux` (Fase 2/3): rilis **v0.5.19** adalah rilis pertama yang memuat `capcraft_0.5.19_amd64.deb` di samping installer Windows dan APK. Skrip packaging `alat/linux.py` dan `assets/capcraft.desktop` dibuat di Fase 1.
 - Di Linux, FFmpeg adalah paket sistem (`/usr/bin/ffmpeg`), bukan bundel dari `vendor/` seperti di Windows. Model subtitle/AI mengikuti mekanisme unduh aplikasi bila fitur dipakai.
 - Pembaruan di Linux saat ini manual (pasang `.deb` baru menimpa yang lama); mekanisme pembaruan otomatis upstream dimatikan di Linux.
 
@@ -23,7 +23,7 @@ Satu file per rilis: `capcraft_<versi>_amd64.deb` untuk Debian/Ubuntu/Zorin x86_
 
 ### Fase 1 — Skrip packaging lokal (`alat/linux.py`)
 
-Status: skrip dan `assets/capcraft.desktop` selesai dibuat dan diuji merakit `.deb` dengan binary dummy (isi dan control benar); verifikasi pasang bersih di VM Ubuntu 24.04/Debian 12 dengan binary asli masih menyusul sebelum Fase 2.
+Status: selesai — skrip dan `assets/capcraft.desktop` dibuat dan diuji merakit `.deb` dengan binary dummy (isi dan control benar). CI ubuntu-24.04 (Fase 2) membuktikan build + uji asap GUI dengan binary asli; verifikasi pasang manual bersih di VM tetap menyusul oleh pengguna.
 
 1. `cargo build --release`, lalu strip binary bila tersedia.
 2. Rakit staging dir sesuai target di atas, tulis `DEBIAN/control` (Package, Version dari `Cargo.toml` + nomor rilis, Section `video`, Depends, Maintainer).
@@ -33,7 +33,7 @@ Status: skrip dan `assets/capcraft.desktop` selesai dibuat dan diuji merakit `.d
 
 ### Fase 2 — Job Linux di `rilis.yml`
 
-Status: job `linux` ditambahkan mengikuti pola job `windows`/`android` (checkout, cache Cargo, dependensi sistem, bahan & nomor versi yang sama, build, uji asap xvfb, packaging, artifact `linux`). Menunggu run CI pertama untuk membuktikan build di ubuntu-24.04.
+Status: selesai — job `linux` jalan di ubuntu-24.04 mengikuti pola job `windows`/`android` (checkout, cache Cargo, dependensi sistem, bahan & nomor versi yang sama, build, uji asap xvfb, packaging, artifact `linux`). Run pertama `53021290148` hijau semua job.
 
 1. Job baru `linux` di `ubuntu-24.04`, mengikuti pola job `windows`/`android` yang ada: checkout, cache Cargo, langkah bahan & nomor versi yang sama, lalu `python alat/linux.py`.
 2. Smoke test headless: binary hasil build dijalankan di bawah `xvfb-run` sebentar (atau subset `tests/ui` offscreen) untuk memastikan tidak langsung crash sebelum jendela pertama; kegagalan smoke test menggagalkan job.
@@ -42,7 +42,7 @@ Status: job `linux` ditambahkan mengikuti pola job `windows`/`android` (checkout
 
 ### Fase 3 — Terbitkan dan dokumentasi
 
-Status: job `terbit` sudah menyertakan `.deb` ke aset GitHub Release. Pembaruan tabel Unduh di README dan LINUX.md dilakukan menyusul setelah rilis pertama yang berisi `.deb` benar-benar terbit.
+Status: selesai — `terbit` menyertakan `.deb` ke aset GitHub Release (pertama di v0.5.19); tabel Unduh di README dan LINUX.md diperbarui mengikuti rilis tersebut.
 
 1. Job `terbit` menyertakan `.deb` ke aset GitHub Release yang sama (`v<versi>`), bersama `.exe`, `.apk`, dan kedua file JSON pembaruan.
 2. README: baris Linux di tabel Unduh berubah dari "direncanakan" menjadi tautan unduh; LINUX.md dibuka dengan cara pasang `.deb` dari Releases (build dari source tetap didokumentasikan sebagai alternatif).
@@ -61,5 +61,5 @@ Meniru pola Android: `pembaruan-linux.json` bertanda tangan di aset rilis, dan a
 ## Kriteria selesai
 
 - `.deb` dari skrip lokal terpasang bersih di Ubuntu 24.04 dan Debian 12, aplikasi terbuka dari menu, impor + ekspor pendek berhasil, uninstall bersih.
-- Satu run `Rilis CapCraft` hijau menghasilkan rilis berisi `.exe`, `.apk`, **dan** `.deb`.
-- README dan LINUX.md menyebut `.deb` sebagai unduhan resmi yang tersedia.
+- Satu run `Rilis CapCraft` hijau menghasilkan rilis berisi `.exe`, `.apk`, **dan** `.deb`. ✅ (v0.5.19)
+- README dan LINUX.md menyebut `.deb` sebagai unduhan resmi yang tersedia. ✅
