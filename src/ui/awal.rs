@@ -429,7 +429,8 @@ impl App {
     pub(crate) fn home_side(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         ui.horizontal(|ui| {
-            ui.add(egui::Image::new((self.logo.id(), vec2(26.0, 26.0))));
+            let logo_hdr = if ui.ctx().theme() == egui::Theme::Dark { &self.logo_emblem } else { &self.logo_emblem_terang };
+            ui.add(egui::Image::new((logo_hdr.id(), vec2(26.0, 26.0))));
             ui.label(bold("CapCraft").size(16.0));
         });
         ui.add_space(4.0);
