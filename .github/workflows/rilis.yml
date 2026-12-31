@@ -156,7 +156,12 @@ jobs:
           mkdir -p rahasia
           printf '%s' "$ANDROID_P12" | tr -d ' \t\r\n' | base64 -d > rahasia/android.p12
           printf '%s' "$ANDROID_SANDI" | tr -d ' \t\r\n' > rahasia/android-sandi.txt
-          python android/buat.py --tanpa-daftar
+          k=0
+          python android/buat.py --tanpa-daftar > buat.log 2>&1 || k=$?
+          { echo '### Log buat.py (150 baris terakhir)'; echo '```'; tail -n 150 buat.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Gagal:|error(\[|:)|Error|failed|Killed" buat.log | tail -n 30 | while IFS= read -r l; do echo "::error::$l"; done || true
+          cat buat.log
+          exit $k
       - uses: actions/upload-artifact@v7
         with:
           name: android
