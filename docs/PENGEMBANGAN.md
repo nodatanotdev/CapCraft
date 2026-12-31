@@ -44,6 +44,7 @@ Setiap push ke GitHub menjadi versi baru untuk semua pengguna. `.github/workflow
 
 - Windows: tombol "Versi X siap" muncul. Bila tidak ditekan, versi baru dipasang saat CapCraft ditutup.
 - HP: CapCraft menawarkan pemasangan. Pertama kali Android meminta izin; di Android 12 ke atas pembaruan berikutnya cukup ditekan "Pasang".
+- Linux: versi baru diunduh otomatis, lalu paket `.deb` dibuka dengan pemasang sistem (`xdg-open`) yang meminta kata sandi pengguna. Tidak dipasang diam-diam saat aplikasi ditutup, karena perlu kata sandi.
 - File yang tanda tangannya tidak cocok ditolak.
 
 Cara memakainya:
@@ -54,7 +55,7 @@ Cara memakainya:
 
 Nomor versinya `<mayor>.<minor>` dari `Cargo.toml` ditambah nomor urut push. Teks "yang baru" diambil dari `installer/catatan-rilis.txt`. Bila `assets/google.txt` sudah diisi, kirimlah lewat `Kirim ke GitHub.cmd`: isinya dijadikan GitHub Secret dan tidak ikut ke kode publik.
 
-Tanpa GitHub: tulis alamat folder web `https://` di `assets/pembaruan.txt`, naikkan `version`, jalankan `android/buat.py` dan `installer/buat.py`, lalu unggah installer, APK, `pembaruan.json`, dan `pembaruan-android.json` dari `dist/` bersama-sama.
+Tanpa GitHub: tulis alamat folder web `https://` di `assets/pembaruan.txt`, naikkan `version`, jalankan `android/buat.py` dan `installer/buat.py`, lalu unggah installer, APK, paket `.deb`, `pembaruan.json`, `pembaruan-android.json`, dan `pembaruan-linux.json` dari `dist/` bersama-sama.
 
 Folder `rahasia/` berisi kunci tanda tangan: `kunci-rilis.txt` untuk daftar versi, `android.p12` dan `android-sandi.txt` untuk APK. Simpan cadangan ketiganya di tempat aman dan jangan pernah dibagikan atau diunggah: tanpa kunci itu, CapCraft yang sudah terpasang tidak bisa diperbarui lagi.
 

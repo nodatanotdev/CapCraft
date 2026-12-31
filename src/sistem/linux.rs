@@ -188,8 +188,13 @@ pub fn speak(out: &Path, text: &str, voice: &str, rate: f32) -> Result<()> {
     Ok(())
 }
 
-pub fn install(_: &Path) -> Result<bool> {
-    bail!("Pembaruan otomatis belum tersedia di port Linux ini. Pasang paket .deb CapCraft yang lebih baru secara manual.")
+pub fn install(p: &Path) -> Result<bool> {
+    // .deb dibuka dengan pemasang sistem (GNOME Software/Discover/dll); kata sandi diminta di sana.
+    // Ok(false): CapCraft tidak menutup diri — paketnya diganti dari luar proses ini.
+    match Command::new("xdg-open").arg(p).spawn() {
+        Ok(_) => Ok(false),
+        Err(_) => bail!("xdg-open tidak ditemukan. Pasang manual dari terminal: sudo apt install {}", p.display()),
+    }
 }
 pub fn install_on_exit(_: &Path) -> Result<()> {
     Ok(())

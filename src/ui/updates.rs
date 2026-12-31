@@ -119,7 +119,7 @@ impl App {
                 self.check_update();
             }
         });
-        if ui.checkbox(&mut self.settings.auto_update, if PONSEL { "Cek dan unduh versi baru otomatis" } else { "Perbarui otomatis (dipasang saat CapCraft ditutup)" }).changed() {
+        if ui.checkbox(&mut self.settings.auto_update, if PONSEL || cfg!(target_os = "linux") { "Cek dan unduh versi baru otomatis" } else { "Perbarui otomatis (dipasang saat CapCraft ditutup)" }).changed() {
             self.save_settings();
         }
         let (t, col) = match &self.updates.stage {
@@ -154,12 +154,15 @@ impl App {
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| ui.label(&r.notes));
             }
-            if !PONSEL && self.settings.auto_update {
+            if !PONSEL && self.settings.auto_update && !cfg!(target_os = "linux") {
                 ui.label(RichText::new("Bila memilih Nanti, versi ini dipasang saat CapCraft ditutup.").color(c.dim).small());
+            }
+            if cfg!(target_os = "linux") {
+                ui.label(RichText::new("Paket .deb sudah diunduh. Tekan Pasang untuk membukanya dengan pemasang sistem — Anda akan diminta kata sandi di sana. Bila memilih Nanti, pasang kapan saja dari terminal dengan sudo apt install pada file tersebut.").color(c.dim).small());
             }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                go = ui.add(egui::Button::new(bold(if PONSEL { "Pasang" } else { "Pasang dan buka ulang" }).color(c.on_accent)).fill(c.accent)).clicked();
+                go = ui.add(egui::Button::new(bold(if PONSEL || cfg!(target_os = "linux") { "Pasang" } else { "Pasang dan buka ulang" }).color(c.on_accent)).fill(c.accent)).clicked();
                 ui.button("Nanti").clicked()
             })
             .inner
@@ -181,7 +184,7 @@ impl App {
                     self.updates.stage = Stage::Idle;
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
-                Ok(false) => self.say(if PONSEL { "CapCraft menutup sebentar saat versi baru dipasang, lalu bisa dibuka lagi. Bila Android bertanya, setujui pemasangannya." } else { "Installer dibuka. Ikuti langkahnya untuk memasang versi baru." }),
+                Ok(false) => self.say(if PONSEL { "CapCraft menutup sebentar saat versi baru dipasang, lalu bisa dibuka lagi. Bila Android bertanya, setujui pemasangannya." } else if cfg!(target_os = "linux") { "Pemasang paket dibuka. Ikuti langkahnya (masukkan kata sandi bila diminta), lalu buka CapCraft lagi dari menu aplikasi." } else { "Installer dibuka. Ikuti langkahnya untuk memasang versi baru." }),
                 Err(e) => {
                     if !path.exists() {
                         self.updates.stage = Stage::Idle;
