@@ -1,0 +1,61 @@
+# Potret UI asli: menjalankan aplikasi tanpa jendela lewat harness tests/ui.rs
+# (egui_kittest, render wgpu offscreen) lalu mengunggah PNG dari target/tmp/ui/.
+# Bahan ffmpeg diambil dari rilis bahan upstream yang sidiknya sama dengan
+# alat/bahan.json di repo ini.
+name: Screenshot UI asli
+on:
+  push:
+    branches: [arena/1ced13a0-capcraft]
+    paths:
+      - ".github/workflows/screenshot.yml"
+      - "src/**"
+      - "tests/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "assets/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  RUSTUP_TOOLCHAIN: 1.101.0
+defaults:
+  run:
+    shell: bash
+jobs:
+  potret:
+    name: Potret UI (offscreen)
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: uji-${{ hashFiles('Cargo.lock') }}
+          restore-keys: uji-
+      - name: Rust dan bahan
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          mkdir -p target
+          curl -sL -o target/cancut-bahan.zip "https://github.com/thumanggors/cancut/releases/download/bahan-8e8eebb0d7/cancut-bahan.zip"
+          python alat/bahan.py buka target/cancut-bahan.zip
+      - name: Potret beranda dan timeline
+        continue-on-error: true
+        run: cargo test --test ui klik_impor_susun_potong_undo_tema -- --exact --nocapture
+      - name: Potret semua panel dan pengaturan
+        continue-on-error: true
+        run: cargo test --test ui semua_panel_dan_pengaturan -- --exact --nocapture
+      - name: Potret tata letak HP
+        continue-on-error: true
+        run: cargo test --test ui tata_letak_hp -- --exact --nocapture
+      - name: Potret akun dan cloud
+        continue-on-error: true
+        run: cargo test --test ui akun_google_dan_cloud -- --exact --nocapture
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshot-ui
+          path: target/tmp/ui/*.png
+          if-no-files-found: warn
