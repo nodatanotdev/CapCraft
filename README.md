@@ -10,6 +10,8 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/nodatanotdev/CapCraft/rilis.yml?branch=main&label=build)](https://github.com/nodatanotdev/CapCraft/actions/workflows/rilis.yml)
 [![Lisensi MIT](https://img.shields.io/github/license/nodatanotdev/CapCraft?label=lisensi)](LICENSE)
 
+Dikembangkan dan dirawat oleh [nodatanotdev](https://github.com/nodatanotdev).
+
 [**Website download**](https://nodatanotdev.github.io/CapCraft/) · [**Unduh Linux .deb**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [Unduh Windows dan Android](https://github.com/nodatanotdev/CapCraft/releases/latest) · [Panduan Linux](docs/LINUX.md) · [English](README.en.md)
 
 <img src="docs/gambar/demo-filter.gif" width="860" alt="Mengganti filter di CapCraft saat video sedang diputar">
@@ -91,5 +93,7 @@ Laporan bug, ide, dan pull request diterima. Mulai dari [CONTRIBUTING.md](CONTRI
 ## Lisensi
 
 Kode CapCraft berlisensi [MIT](LICENSE), © 2026 Vexana Digital. Komponen lain memakai lisensinya masing-masing, termasuk FFmpeg (GPL); daftarnya ada di [LISENSI.md](LISENSI.md).
+
+CapCraft dikembangkan dan dirawat oleh [nodatanotdev](https://github.com/nodatanotdev), sebagai pengembangan lanjutan dari proyek aslinya di bawah lisensi MIT (kredit lengkap di [CREDITS.md](CREDITS.md)).
 
 CapCraft adalah proyek independen dan tidak terkait dengan CapCut atau ByteDance.
