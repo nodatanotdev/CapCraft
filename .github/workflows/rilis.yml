@@ -161,9 +161,13 @@ jobs:
           sidik=$(sha256sum rahasia/android.p12 | cut -d" " -f1)
           echo "sidik android.p12: $sidik"
           if [ "$sidik" != "3fefa1fd0d4d5f02c7d95642b10f1f5dfccf9351c4c7d0234ccdfd048bf4d5a1" ]; then echo "::error::ANDROID_P12 di GitHub tidak sama dengan file v3 (sidik terpasang $sidik). Tempel ulang HANYA ANDROID_P12 dari CapCraft-salinan-secret-v3.txt."; exit 1; fi
-          export CP_SANDI=$(cat rahasia/android-sandi.txt)
+          CP_SANDI=$(cat rahasia/android-sandi.txt)
           KT="${CAPCRAFT_JDK:-$JAVA_HOME_17_X64}/bin/keytool"
-          "$KT" -importkeystore -srckeystore rahasia/android.p12 -srcstoretype PKCS12 -srcstorepass env:CP_SANDI -destkeystore rahasia/android-java.p12 -deststoretype PKCS12 -deststorepass env:CP_SANDI -destkeypass env:CP_SANDI -srcalias capcraft -destalias capcraft -noprompt
+          [ -x "$KT" ] || KT=$(command -v keytool || true)
+          if [ -z "$KT" ] || [ ! -x "$KT" ]; then echo "::error::keytool tidak ditemukan (CAPCRAFT_JDK=$CAPCRAFT_JDK JAVA_HOME_17_X64=$JAVA_HOME_17_X64)"; exit 1; fi
+          echo "::notice::keytool=$KT"
+          "$KT" -importkeystore -srckeystore rahasia/android.p12 -srcstoretype PKCS12 -srcstorepass "$CP_SANDI" -destkeystore rahasia/android-java.p12 -deststoretype PKCS12 -deststorepass "$CP_SANDI" -noprompt > keytool.log 2>&1 || { echo "::error::keytool gagal: $(tail -n 4 keytool.log | tr '\n' ' ' | cut -c1-400)"; exit 1; }
+          cat keytool.log
           mv rahasia/android-java.p12 rahasia/android.p12
           k=0
           python android/buat.py --tanpa-daftar > buat.log 2>&1 || k=$?
