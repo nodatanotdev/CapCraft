@@ -154,8 +154,8 @@ jobs:
           ANDROID_SANDI: ${{ secrets.ANDROID_SANDI }}
         run: |
           mkdir -p rahasia
-          printf '%s' "$ANDROID_P12" | base64 -d > rahasia/android.p12
-          printf '%s' "$ANDROID_SANDI" > rahasia/android-sandi.txt
+          printf '%s' "$ANDROID_P12" | tr -d ' \t\r\n' | base64 -d > rahasia/android.p12
+          printf '%s' "$ANDROID_SANDI" | tr -d ' \t\r\n' > rahasia/android-sandi.txt
           python android/buat.py --tanpa-daftar
       - uses: actions/upload-artifact@v7
         with:
@@ -182,7 +182,7 @@ jobs:
         env:
           RILIS_KUNCI: ${{ secrets.RILIS_KUNCI }}
         run: |
-          printf '%s' "$RILIS_KUNCI" > "$RUNNER_TEMP/kunci.txt"
+          printf '%s' "$RILIS_KUNCI" | tr -d ' \t\r\n' > "$RUNNER_TEMP/kunci.txt"
           tanda() { hasil/rilis.exe tanda "$RUNNER_TEMP/kunci.txt" "$VERSI" "$1" installer/catatan-rilis.txt "$2"; }
           tanda "hasil/CapCraft-Setup-$VERSI.exe" hasil/pembaruan.json
           tanda "hasil/CapCraft-$VERSI.apk" hasil/pembaruan-android.json
