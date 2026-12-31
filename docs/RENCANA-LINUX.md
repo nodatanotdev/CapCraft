@@ -6,7 +6,7 @@ Dokumen rencana (belum diimplementasikan). Tujuan akhirnya: setiap rilis GitHub 
 
 - Kode Linux sudah ada di repo: modul sistem Linux (`src/sistem/linux.rs`), target eframe X11 + Wayland, dialog file lewat xdg-desktop-portal, dan drag-and-drop file media (detail di [LINUX.md](LINUX.md)).
 - Port ini sudah pernah terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04 (catatan di LINUX.md). Pengujian di Zorin oleh pengguna masih berjalan.
-- Workflow `.github/workflows/rilis.yml` **belum** punya job Linux: rilis yang terbit (mis. v0.5.18) hanya berisi installer Windows dan APK. Skrip packaging `alat/linux.py` dan `assets/capcraft.desktop` sudah dibuat (Fase 1), tetapi verifikasi pasang bersih di VM dengan binary asli belum dilakukan.
+- Workflow `.github/workflows/rilis.yml` sedang ditambah job Linux (Fase 2/3): paket `.deb` akan ikut terbit di rilis setelah run pertamanya hijau. Skrip packaging `alat/linux.py` dan `assets/capcraft.desktop` sudah dibuat (Fase 1).
 - Di Linux, FFmpeg adalah paket sistem (`/usr/bin/ffmpeg`), bukan bundel dari `vendor/` seperti di Windows. Model subtitle/AI mengikuti mekanisme unduh aplikasi bila fitur dipakai.
 - Pembaruan di Linux saat ini manual (pasang `.deb` baru menimpa yang lama); mekanisme pembaruan otomatis upstream dimatikan di Linux.
 
@@ -33,12 +33,16 @@ Status: skrip dan `assets/capcraft.desktop` selesai dibuat dan diuji merakit `.d
 
 ### Fase 2 — Job Linux di `rilis.yml`
 
+Status: job `linux` ditambahkan mengikuti pola job `windows`/`android` (checkout, cache Cargo, dependensi sistem, bahan & nomor versi yang sama, build, uji asap xvfb, packaging, artifact `linux`). Menunggu run CI pertama untuk membuktikan build di ubuntu-24.04.
+
 1. Job baru `linux` di `ubuntu-24.04`, mengikuti pola job `windows`/`android` yang ada: checkout, cache Cargo, langkah bahan & nomor versi yang sama, lalu `python alat/linux.py`.
 2. Smoke test headless: binary hasil build dijalankan di bawah `xvfb-run` sebentar (atau subset `tests/ui` offscreen) untuk memastikan tidak langsung crash sebelum jendela pertama; kegagalan smoke test menggagalkan job.
 3. Hasil `.deb` diunggah sebagai artifact `linux`, sejajar artifact `windows` dan `android` sekarang.
 4. Tidak ada perubahan pada penandatanganan: `.deb` lokal tidak memerlukan kunci; yang ditandatangani tetap daftar pembaruan Windows/Android.
 
 ### Fase 3 — Terbitkan dan dokumentasi
+
+Status: job `terbit` sudah menyertakan `.deb` ke aset GitHub Release. Pembaruan tabel Unduh di README dan LINUX.md dilakukan menyusul setelah rilis pertama yang berisi `.deb` benar-benar terbit.
 
 1. Job `terbit` menyertakan `.deb` ke aset GitHub Release yang sama (`v<versi>`), bersama `.exe`, `.apk`, dan kedua file JSON pembaruan.
 2. README: baris Linux di tabel Unduh berubah dari "direncanakan" menjadi tautan unduh; LINUX.md dibuka dengan cara pasang `.deb` dari Releases (build dari source tetap didokumentasikan sebagai alternatif).
