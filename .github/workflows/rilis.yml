@@ -1,0 +1,188 @@
+# Setiap push ke cabang utama menjadi versi baru: installer Windows dan APK dibuat, ditandatangani,
+# lalu diterbitkan. CapCraft yang sudah terpasang mengambilnya sendiri dari rilis terbaru.
+# Penyiapan sekali: jalankan "Kirim ke GitHub.cmd" di folder ini, atau baca README.md.
+name: Rilis CapCraft
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ["README.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rilis
+  cancel-in-progress: false
+env:
+  RUSTUP_TOOLCHAIN: 1.101.0
+  GH_TOKEN: ${{ github.token }}
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  siap:
+    name: Periksa penyiapan
+    runs-on: ubuntu-latest
+    outputs:
+      versi: ${{ steps.versi.outputs.versi }}
+      bahan: ${{ steps.versi.outputs.bahan }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Kunci dan izin
+        env:
+          RILIS_KUNCI: ${{ secrets.RILIS_KUNCI }}
+          ANDROID_P12: ${{ secrets.ANDROID_P12 }}
+          ANDROID_SANDI: ${{ secrets.ANDROID_SANDI }}
+          TERTUTUP: ${{ github.event.repository.private }}
+        run: |
+          if [ -z "$RILIS_KUNCI" ] || [ -z "$ANDROID_P12" ] || [ -z "$ANDROID_SANDI" ]; then
+            echo "::error::Kunci rilis belum dipasang di GitHub. Jalankan 'Kirim ke GitHub.cmd' di komputer pembuat."
+            exit 1
+          fi
+          if [ "$TERTUTUP" = "true" ]; then
+            echo "::error::Proyek GitHub ini tertutup, jadi CapCraft milik pengguna tidak bisa mengunduh pembaruan. Jadikan publik."
+            exit 1
+          fi
+      - name: Nomor versi
+        id: versi
+        env:
+          NOMOR: ${{ github.run_number }}
+        run: |
+          echo "versi=$(python3 alat/versi.py nomor "$NOMOR")" >> "$GITHUB_OUTPUT"
+          echo "bahan=$(python3 -c 'import json; print(json.load(open("alat/bahan.json"))["tag"])')" >> "$GITHUB_OUTPUT"
+
+  uji:
+    name: Uji dan alat rilis
+    needs: siap
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env: &isi
+      VERSI: ${{ needs.siap.outputs.versi }}
+      BAHAN: ${{ needs.siap.outputs.bahan }}
+      ALAMAT: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: uji-${{ hashFiles('Cargo.lock') }}
+          restore-keys: uji-
+      - name: Bahan dan nomor versi
+        run: &bahan |
+          gh release download "$BAHAN" -p capcraft-bahan.zip -D target
+          python alat/bahan.py buka target/capcraft-bahan.zip
+          python alat/versi.py pasang "$VERSI" "$ALAMAT"
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo test --lib --test tahap7_pembaruan
+      - run: cargo build --example rilis
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alat-rilis
+          path: target/debug/examples/rilis.exe
+          if-no-files-found: error
+
+  windows:
+    name: Installer Windows
+    needs: siap
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env: *isi
+    steps:
+      - uses: actions/checkout@v7
+      # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: windows-${{ hashFiles('Cargo.lock') }}
+          restore-keys: windows-
+      - name: Bahan dan nomor versi
+        run: *bahan
+      - name: Pengenal Google
+        env:
+          GOOGLE_TXT: ${{ secrets.GOOGLE_TXT }}
+        run: &google |
+          if [ -n "$GOOGLE_TXT" ]; then printf '%s\n' "$GOOGLE_TXT" > assets/google.txt; fi
+      - run: python installer/buat.py vendor/nsis --tanpa-daftar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/CapCraft-Setup-*.exe
+          compression-level: 0
+          if-no-files-found: error
+
+  android:
+    name: APK Android
+    needs: siap
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env: *isi
+    steps:
+      - uses: actions/checkout@v7
+      # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/hp/aarch64-linux-android
+          key: android-${{ hashFiles('Cargo.lock') }}
+          restore-keys: android-
+      - name: Bahan dan nomor versi
+        run: *bahan
+      - name: Alat Android
+        run: |
+          rustup target add aarch64-linux-android
+          S="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
+          yes | "$S" --licenses > /dev/null || true
+          "$S" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+          echo "CAPCRAFT_SDK=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "CAPCRAFT_JDK=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Pengenal Google
+        env:
+          GOOGLE_TXT: ${{ secrets.GOOGLE_TXT }}
+        run: *google
+      - name: Buat dan tandatangani APK
+        env:
+          ANDROID_P12: ${{ secrets.ANDROID_P12 }}
+          ANDROID_SANDI: ${{ secrets.ANDROID_SANDI }}
+        run: |
+          mkdir -p rahasia
+          printf '%s' "$ANDROID_P12" | base64 -d > rahasia/android.p12
+          printf '%s' "$ANDROID_SANDI" > rahasia/android-sandi.txt
+          python android/buat.py --tanpa-daftar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: dist/CapCraft-*.apk
+          compression-level: 0
+          if-no-files-found: error
+
+  terbit:
+    name: Terbitkan
+    needs: [siap, uji, windows, android]
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    env:
+      VERSI: ${{ needs.siap.outputs.versi }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: hasil
+          merge-multiple: true
+      - name: Tandatangani dan terbitkan
+        env:
+          RILIS_KUNCI: ${{ secrets.RILIS_KUNCI }}
+        run: |
+          printf '%s' "$RILIS_KUNCI" > "$RUNNER_TEMP/kunci.txt"
+          tanda() { hasil/rilis.exe tanda "$RUNNER_TEMP/kunci.txt" "$VERSI" "$1" installer/catatan-rilis.txt "$2"; }
+          tanda "hasil/CapCraft-Setup-$VERSI.exe" hasil/pembaruan.json
+          tanda "hasil/CapCraft-$VERSI.apk" hasil/pembaruan-android.json
+          # Semua file diunggah ke rilis yang masih tersembunyi, baru diterbitkan sekaligus.
+          gh release create "v$VERSI" "hasil/CapCraft-Setup-$VERSI.exe" "hasil/CapCraft-$VERSI.apk" hasil/pembaruan.json hasil/pembaruan-android.json \
+            --target "$GITHUB_SHA" --title "CapCraft $VERSI" --notes-file installer/catatan-rilis.txt --latest
