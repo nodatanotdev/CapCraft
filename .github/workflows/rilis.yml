@@ -154,8 +154,10 @@ jobs:
           ANDROID_SANDI: ${{ secrets.ANDROID_SANDI }}
         run: |
           mkdir -p rahasia
-          printf '%s' "$ANDROID_P12" | tr -d ' \t\r\n' | base64 -d > rahasia/android.p12
+          printf '%s' "$ANDROID_P12" | tr -d ' \t\r\n' > rahasia/android-b64.txt
           printf '%s' "$ANDROID_SANDI" | tr -d ' \t\r\n' > rahasia/android-sandi.txt
+          echo "::notice::panjang base64 ANDROID_P12: $(wc -c < rahasia/android-b64.txt) karakter"
+          base64 -d rahasia/android-b64.txt > rahasia/android.p12 || { echo "::error::base64 ANDROID_P12 tidak valid (terpotong/rusak saat ditempel). Panjang terbaca: $(wc -c < rahasia/android-b64.txt) karakter, seharusnya 4372."; exit 1; }
           sidik=$(sha256sum rahasia/android.p12 | cut -d" " -f1)
           echo "sidik android.p12: $sidik"
           if [ "$sidik" != "3fefa1fd0d4d5f02c7d95642b10f1f5dfccf9351c4c7d0234ccdfd048bf4d5a1" ]; then echo "::error::ANDROID_P12 di GitHub tidak sama dengan file v3 (sidik terpasang $sidik). Tempel ulang HANYA ANDROID_P12 dari CapCraft-salinan-secret-v3.txt."; exit 1; fi
