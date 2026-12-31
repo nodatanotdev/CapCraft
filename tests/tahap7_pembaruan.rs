@@ -111,3 +111,23 @@ fn file_yang_diubah_ditolak() {
     std::fs::write(&list, "bukan json").unwrap();
     assert!(u.check().is_err());
 }
+
+#[test]
+fn linux_deb_dan_manifestnya() {
+    let d = fresh("linux");
+    let data = b"paket deb buatan uji".to_vec();
+    let r = Release { version: "0.3.0".into(), file: "capcraft_0.3.0_amd64.deb".into(), size: data.len() as u64, sha256: hex(&Sha256::digest(&data)), notes: "Catatan uji".into() };
+    std::fs::write(d.join(&r.file), &data).unwrap();
+    std::fs::write(d.join("pembaruan-linux.json"), sign(&kunci().0, &r).unwrap()).unwrap();
+    let u = Updater { device: Device::Linux, address: d.display().to_string(), key: kunci().1, current: "0.2.0".into(), dir: d.join("unduhan") };
+    assert_eq!(u.check().unwrap(), Some(r.clone()));
+    let f = u.fetch(&r, &|| false, &|_| ()).unwrap();
+    assert_eq!(std::fs::read(&f).unwrap(), data);
+    // Manifest berisi nama file .exe ditolak untuk Linux meski ditandatangani dengan benar.
+    let rw = Release { file: "CapCraft-Setup-0.3.0.exe".into(), ..r.clone() };
+    std::fs::write(d.join("pembaruan-linux.json"), sign(&kunci().0, &rw).unwrap()).unwrap();
+    assert!(u.check().unwrap_err().to_string().contains("tidak valid"));
+    // Tanpa manifest Linux: pesan kesalahan menyebut nama berkasnya.
+    std::fs::remove_file(d.join("pembaruan-linux.json")).unwrap();
+    assert!(u.check().unwrap_err().to_string().contains("pembaruan-linux.json"));
+}

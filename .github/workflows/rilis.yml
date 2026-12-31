@@ -270,6 +270,7 @@ jobs:
           tanda() { hasil/rilis.exe tanda "$RUNNER_TEMP/kunci.txt" "$VERSI" "$1" installer/catatan-rilis.txt "$2"; }
           tanda "hasil/CapCraft-Setup-$VERSI.exe" hasil/pembaruan.json
           tanda "hasil/CapCraft-$VERSI.apk" hasil/pembaruan-android.json
+          tanda "hasil/capcraft_${VERSI}_amd64.deb" hasil/pembaruan-linux.json
           # Semua file diunggah ke rilis yang masih tersembunyi, baru diterbitkan sekaligus.
-          gh release create "v$VERSI" "hasil/CapCraft-Setup-$VERSI.exe" "hasil/CapCraft-$VERSI.apk" "hasil/capcraft_${VERSI}_amd64.deb" hasil/pembaruan.json hasil/pembaruan-android.json \
+          gh release create "v$VERSI" "hasil/CapCraft-Setup-$VERSI.exe" "hasil/CapCraft-$VERSI.apk" "hasil/capcraft_${VERSI}_amd64.deb" hasil/pembaruan.json hasil/pembaruan-android.json hasil/pembaruan-linux.json \
             --target "$GITHUB_SHA" --title "CapCraft $VERSI" --notes-file installer/catatan-rilis.txt --latest

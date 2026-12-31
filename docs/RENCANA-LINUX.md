@@ -47,9 +47,9 @@ Status: selesai — `terbit` menyertakan `.deb` ke aset GitHub Release (pertama 
 1. Job `terbit` menyertakan `.deb` ke aset GitHub Release yang sama (`v<versi>`), bersama `.exe`, `.apk`, dan kedua file JSON pembaruan.
 2. README: baris Linux di tabel Unduh berubah dari "direncanakan" menjadi tautan unduh; LINUX.md dibuka dengan cara pasang `.deb` dari Releases (build dari source tetap didokumentasikan sebagai alternatif).
 
-### Fase 4 (opsional, menyusul) — Pembaruan otomatis Linux
+### Fase 4 — Pembaruan otomatis Linux
 
-Meniru pola Android: `pembaruan-linux.json` bertanda tangan di aset rilis, dan aplikasi Linux memeriksa rilis terbaru lalu menawarkan unduhan `.deb`. Dikerjakan hanya setelah fase 1–3 stabil, karena menyentuh kode pembaruan per platform.
+Status: diimplementasikan mengikuti pola Android — `pembaruan-linux.json` bertanda tangan diterbitkan job `terbit`; aplikasi Linux memeriksa daftar itu, mengunduh `.deb` baru (sha256 diperiksa), lalu membukanya dengan pemasang sistem (`xdg-open`) yang meminta kata sandi pengguna. Pemasangan tidak diam-diam karena perlu hak admin. Manifest pertama terbit pada run rilis yang memuat perubahan ini.
 
 ## Risiko dan catatan
 
