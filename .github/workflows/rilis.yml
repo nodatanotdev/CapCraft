@@ -1,5 +1,5 @@
-# Setiap push ke cabang utama menjadi versi baru: installer Windows dan APK dibuat, ditandatangani,
-# lalu diterbitkan. CapCraft yang sudah terpasang mengambilnya sendiri dari rilis terbaru.
+# Setiap push ke cabang utama menjadi versi baru: installer Windows, APK, dan paket Linux (.deb)
+# dibuat, lalu diterbitkan. CapCraft yang sudah terpasang mengambil rilis terbaru sendiri (Windows/Android).
 # Penyiapan sekali: jalankan "Kirim ke GitHub.cmd" di folder ini, atau baca README.md.
 name: Rilis CapCraft
 on:
@@ -197,9 +197,60 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
+  linux:
+    name: Paket Linux (.deb)
+    needs: siap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: *isi
+    steps:
+      - uses: actions/checkout@v7
+      # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: linux-${{ hashFiles('Cargo.lock') }}
+          restore-keys: linux-
+      - name: Dependensi sistem
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libasound2-dev libgl1-mesa-dev libegl1-mesa-dev \
+            libssl-dev xvfb
+      - name: Bahan dan nomor versi
+        run: *bahan
+      - name: Bangun
+        run: cargo build --release
+      - name: Uji asap
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          ./target/release/capcraft --help >/dev/null
+          set +e
+          timeout 20 xvfb-run -a --server-args="-screen 0 1280x720x24" ./target/release/capcraft
+          kode=$?
+          set -e
+          if [ "$kode" -ne 124 ]; then
+            echo "::error::Uji asap gagal: aplikasi keluar dengan kode $kode sebelum timeout (diharapkan tetap berjalan)."
+            exit 1
+          fi
+          echo "Uji asap lolos: aplikasi tetap berjalan di layar virtual."
+      - name: Paket .deb
+        run: python3 alat/linux.py --versi "$VERSI" --tanpa-build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/capcraft_*.deb
+          compression-level: 0
+          if-no-files-found: error
+
   terbit:
     name: Terbitkan
-    needs: [siap, uji, windows, android]
+    needs: [siap, uji, windows, android, linux]
     runs-on: windows-2025
     permissions:
       contents: write
@@ -220,5 +271,5 @@ jobs:
           tanda "hasil/CapCraft-Setup-$VERSI.exe" hasil/pembaruan.json
           tanda "hasil/CapCraft-$VERSI.apk" hasil/pembaruan-android.json
           # Semua file diunggah ke rilis yang masih tersembunyi, baru diterbitkan sekaligus.
-          gh release create "v$VERSI" "hasil/CapCraft-Setup-$VERSI.exe" "hasil/CapCraft-$VERSI.apk" hasil/pembaruan.json hasil/pembaruan-android.json \
+          gh release create "v$VERSI" "hasil/CapCraft-Setup-$VERSI.exe" "hasil/CapCraft-$VERSI.apk" "hasil/capcraft_${VERSI}_amd64.deb" hasil/pembaruan.json hasil/pembaruan-android.json \
             --target "$GITHUB_SHA" --title "CapCraft $VERSI" --notes-file installer/catatan-rilis.txt --latest
