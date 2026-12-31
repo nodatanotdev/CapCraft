@@ -166,7 +166,9 @@ jobs:
           [ -x "$KT" ] || KT=$(command -v keytool || true)
           if [ -z "$KT" ] || [ ! -x "$KT" ]; then echo "::error::keytool tidak ditemukan (CAPCRAFT_JDK=$CAPCRAFT_JDK JAVA_HOME_17_X64=$JAVA_HOME_17_X64)"; exit 1; fi
           echo "::notice::keytool=$KT"
-          "$KT" -importkeystore -srckeystore rahasia/android.p12 -srcstoretype PKCS12 -srcstorepass "$CP_SANDI" -destkeystore rahasia/android-java.p12 -deststoretype PKCS12 -deststorepass "$CP_SANDI" -noprompt > keytool.log 2>&1 || { echo "::error::keytool gagal: $(tail -n 4 keytool.log | tr '\n' ' ' | cut -c1-400)"; exit 1; }
+          "$KT" -list -keystore rahasia/android.p12 -storetype PKCS12 -storepass "$CP_SANDI" > keytool-list.log 2>&1 || { echo "::error::keytool -list gagal: $(cat keytool-list.log | tr '\n' ' ' | cut -c1-800)"; exit 1; }
+          echo "::notice::keytool -list OK: $(cat keytool-list.log | tr '\n' ' ' | cut -c1-300)"
+          "$KT" -importkeystore -srckeystore rahasia/android.p12 -srcstoretype PKCS12 -srcstorepass "$CP_SANDI" -destkeystore rahasia/android-java.p12 -deststoretype PKCS12 -deststorepass "$CP_SANDI" -destkeypass "$CP_SANDI" -srcalias capcraft -destalias capcraft -noprompt > keytool.log 2>&1 || { echo "::error::keytool import gagal: $(cat keytool.log | tr '\n' ' ' | cut -c1-800)"; exit 1; }
           cat keytool.log
           mv rahasia/android-java.p12 rahasia/android.p12
           k=0
