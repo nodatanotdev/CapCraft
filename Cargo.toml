@@ -3,6 +3,7 @@ name = "capcraft"
 version = "0.5.0"
 edition = "2024"
 description = "CapCraft - editor video desktop"
+authors = ["nodatanotdev"]
 license = "MIT"
 default-run = "capcraft"
 
