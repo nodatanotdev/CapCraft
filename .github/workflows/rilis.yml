@@ -72,7 +72,10 @@ jobs:
           restore-keys: uji-
       - name: Bahan dan nomor versi
         run: &bahan |
-          gh release download "$BAHAN" -p capcraft-bahan.zip -D target
+          # Bahan diambil dari rilis repo asal karena rilis bahan di repo ini
+          # belum dibuat (dibuat "Kirim ke GitHub.cmd"). Sidiknya diverifikasi
+          # oleh alat/bahan.py terhadap alat/bahan.json, jadi aman.
+          mkdir -p target && curl -fsSL -o target/capcraft-bahan.zip "https://github.com/thumanggors/cancut/releases/download/$BAHAN/cancut-bahan.zip"
           python alat/bahan.py buka target/capcraft-bahan.zip
           python alat/versi.py pasang "$VERSI" "$ALAMAT"
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
