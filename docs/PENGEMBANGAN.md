@@ -1,6 +1,6 @@
 # Catatan pengembangan CapCraft
 
-Editor video Windows dan Android berbahasa Indonesia, ditulis dengan Rust.
+Editor video Windows, Android, dan Linux (desktop) berbahasa Indonesia, ditulis dengan Rust. Paket `.deb` Linux resmi masih direncanakan — lihat [RENCANA-LINUX.md](RENCANA-LINUX.md).
 
 - Menjalankan: `cargo run --release`, atau pasang `dist/CapCraft-Setup-0.5.0.exe`.
 - HP Android 10 ke atas (arm64): pasang `dist/CapCraft-0.5.0.apk`.
@@ -40,7 +40,7 @@ HP memakai kode di google.com/device, karena Google tidak menerima cara login br
 
 ## Pembaruan otomatis
 
-Setiap push ke GitHub menjadi versi baru untuk semua pengguna. `.github/workflows/rilis.yml` membuat installer Windows dan APK, menandatanganinya, lalu menerbitkannya di tab Releases. CapCraft yang terpasang mengecek rilis terbaru saat dibuka dan tiap 6 jam, lalu mengunduhnya sendiri:
+Setiap push ke GitHub menjadi versi baru untuk semua pengguna. `.github/workflows/rilis.yml` membuat installer Windows dan APK (Linux menyusul, lihat [RENCANA-LINUX.md](RENCANA-LINUX.md)), menandatanganinya, lalu menerbitkannya di tab Releases. CapCraft yang terpasang mengecek rilis terbaru saat dibuka dan tiap 6 jam, lalu mengunduhnya sendiri:
 
 - Windows: tombol "Versi X siap" muncul. Bila tidak ditekan, versi baru dipasang saat CapCraft ditutup.
 - HP: CapCraft menawarkan pemasangan. Pertama kali Android meminta izin; di Android 12 ke atas pembaruan berikutnya cukup ditekan "Pasang".

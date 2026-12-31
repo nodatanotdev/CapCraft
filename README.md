@@ -12,39 +12,28 @@
 
 Dikembangkan dan dirawat oleh [nodatanotdev](https://github.com/nodatanotdev).
 
-[**Website download**](https://nodatanotdev.github.io/CapCraft/) · [**Unduh Linux .deb**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [Unduh Windows dan Android](https://github.com/nodatanotdev/CapCraft/releases/latest) · [Panduan Linux](docs/LINUX.md) · [English](README.en.md)
+[**Website download**](https://nodatanotdev.github.io/CapCraft/) · [**Windows**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [**Android**](https://github.com/nodatanotdev/CapCraft/releases/latest) · [Linux](docs/LINUX.md) · [English](README.en.md)
 
 <img src="docs/gambar/demo-filter.gif" width="860" alt="Mengganti filter di CapCraft saat video sedang diputar">
 
 </div>
 
-## Linux
+## Unduh
 
-Dukungan Linux buat Debian, Ubuntu, dan Zorin. Download paling enak lewat [website](https://nodatanotdev.github.io/CapCraft/), atau langsung [halaman rilis terbaru](https://github.com/nodatanotdev/CapCraft/releases/latest) dan ambil file `.deb` amd64-nya. Pasang dengan `sudo apt install ./capcraft_*.deb`, lalu buka CapCraft dari menu aplikasi. Update tinggal pasang `.deb` terbaru menimpa versi lama.
+Ambil dari [halaman rilis terbaru](https://github.com/nodatanotdev/CapCraft/releases/latest):
 
-Fitur khusus Linux:
-
-- Drag n drop file media langsung ke timeline.
-- Pengaturan shortcut yang bisa diganti, dengan default ala CapCut: **C** cut, **D** hapus, **B** mode pisau, **A** mode pilih, **I/O** awal/akhir blok.
-- Satu bar atas: menu, proyek, tema, pengaturan, Ekspor, dan tombol jendela jadi satu.
-- Tema gelap/terang/ikuti sistem plus 8 warna aksen.
-- Blok sequence langsung seret cursor di timeline, kotak hilang setelah mouse dilepas, klik area kosong langsung deselect.
-- Warna tiap klip video, audio, dan grup bisa diganti lewat **klik kanan → Ganti warna**, jadi tiap potongan gampang dibedain.
-
-![Editor CapCraft Linux dengan timeline](docs/gambar/linux-editor.svg)
-
-![Warna per klip di timeline CapCraft Linux](docs/gambar/linux-warna-per-klip.svg)
-
-| Pengaturan shortcut | Tema aksen pink |
-|---|---|
-| ![Pengaturan shortcut CapCraft Linux](docs/gambar/linux-shortcut.svg) | ![Pengaturan tema aksen pink CapCraft Linux](docs/gambar/linux-tema-pink.svg) |
+| Platform | File | Keterangan |
+|---|---|---|
+| Windows | `CapCraft-Setup-<versi>.exe` | 64-bit. Installer belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan. |
+| Android | `CapCraft-<versi>.apk` | Android 10 ke atas, arm64. Android akan meminta izin memasang aplikasi dari luar Play Store. |
+| Linux | — | Paket `.deb` resmi sedang **direncanakan** ([rencana](docs/RENCANA-LINUX.md)); untuk sekarang bangun dari source ([panduan](docs/LINUX.md)). |
 
 ## Kenapa CapCraft
 
 - **File Anda tetap di perangkat.** Subtitle otomatis, hapus latar, dan bingkai otomatis diproses di komputer atau HP Anda sendiri.
 - **Tidak ada watermark dan tidak wajib masuk.** Semua fitur edit bisa dipakai tanpa akun.
 - **AI pilihan Anda sendiri.** Agent AI bisa memakai Claude, OpenAI, Gemini, OpenRouter, atau server lokal. Anda menentukan data apa yang boleh dikirim.
-- **Kodenya terbuka.** Ditulis dengan Rust, dan satu basis kode dipakai untuk Windows dan Android.
+- **Kodenya terbuka.** Ditulis dengan Rust, dan satu basis kode dipakai untuk Windows, Android, dan Linux.
 
 ## Isinya
 
@@ -71,11 +60,30 @@ Fitur khusus Linux:
 2. Pasang, buka, lalu tekan **Buat proyek** (di HP: **Video baru**).
 3. Masukkan video, potong di timeline, lalu tekan **Ekspor**.
 
-Installer Windows belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan. Android akan meminta izin memasang aplikasi dari luar Play Store. Subtitle otomatis mengunduh model suara saat pertama kali dipakai.
+## Linux
+
+CapCraft bisa dibangun dan dijalankan di Linux (Debian, Ubuntu, dan Zorin, x86_64). Paket `.deb` resmi **belum diterbitkan** — perjalanannya direncanakan di [RENCANA-LINUX.md](docs/RENCANA-LINUX.md). Sampai itu tersedia, ikuti [panduan build dari source](docs/LINUX.md).
+
+Fitur khusus Linux:
+
+- Drag n drop file media langsung ke timeline.
+- Pengaturan shortcut yang bisa diganti, dengan default ala CapCut: **C** cut, **D** hapus, **B** mode pisau, **A** mode pilih, **I/O** awal/akhir blok.
+- Satu bar atas: menu, proyek, tema, pengaturan, Ekspor, dan tombol jendela jadi satu.
+- Tema gelap/terang/ikuti sistem plus 8 warna aksen.
+- Blok sequence langsung seret cursor di timeline, kotak hilang setelah mouse dilepas, klik area kosong langsung deselect.
+- Warna tiap klip video, audio, dan grup bisa diganti lewat **klik kanan → Ganti warna**, jadi tiap potongan gampang dibedain.
+
+![Editor CapCraft Linux dengan timeline](docs/gambar/linux-editor.svg)
+
+![Warna per klip di timeline CapCraft Linux](docs/gambar/linux-warna-per-klip.svg)
+
+| Pengaturan shortcut | Tema aksen pink |
+|---|---|
+| ![Pengaturan shortcut CapCraft Linux](docs/gambar/linux-shortcut.svg) | ![Pengaturan tema aksen pink CapCraft Linux](docs/gambar/linux-tema-pink.svg) |
 
 ## Yang belum ada
 
-- Versi macOS dan iOS. Linux tersedia sebagai port komunitas; lihat [docs/LINUX.md](docs/LINUX.md).
+- Paket `.deb` Linux resmi di halaman rilis (masih rencana, lihat [RENCANA-LINUX.md](docs/RENCANA-LINUX.md)), serta versi macOS dan iOS.
 - Tampilan dalam bahasa selain Indonesia.
 - Login Google dan sinkronisasi cloud belum aktif di rilis resmi.
 - Kerja tim dalam satu proyek, pustaka templat online, dan pembuatan gambar atau video dengan AI.
