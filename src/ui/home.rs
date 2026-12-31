@@ -257,7 +257,8 @@ impl App {
         egui::Panel::top("beranda-atas").exact_size(if small { 52.0 } else { 42.0 }).show_separator_line(false).frame(if small { frame.fill(c.panel) } else { frame }).show(ui, |ui| {
             ui.horizontal_centered(|ui| {
                 if small {
-                    ui.add(egui::Image::new((self.logo.id(), vec2(28.0, 28.0))));
+                    let logo_hdr = if ui.ctx().theme() == egui::Theme::Dark { &self.logo_emblem } else { &self.logo_emblem_terang };
+                    ui.add(egui::Image::new((logo_hdr.id(), vec2(28.0, 28.0))));
                     ui.label(bold("CapCraft").size(17.0));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

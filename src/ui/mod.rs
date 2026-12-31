@@ -247,7 +247,9 @@ pub struct App {
     keyboard: sistem::Keyboard,
     #[cfg(target_os = "android")]
     light_icons: Option<bool>,
-    logo: egui::TextureHandle,
+    /// Emblem transparan untuk wordmark di dalam aplikasi (tanpa latar ubin).
+    logo_emblem: egui::TextureHandle,
+    logo_emblem_terang: egui::TextureHandle,
     sound: bool,
     pub(crate) rias: rias::State,
     pub(crate) sounds: suara::Sounds,
@@ -347,9 +349,13 @@ impl App {
             naskah: Default::default(),
             konversi: Default::default(),
             multi: false,
-            logo: {
-                let i = logo();
-                cc.egui_ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([i.width as usize, i.height as usize], &i.rgba), egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)))
+            logo_emblem: {
+                let i = emblem(false);
+                cc.egui_ctx.load_texture("logo-emblem", egui::ColorImage::from_rgba_unmultiplied([i.width as usize, i.height as usize], &i.rgba), egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)))
+            },
+            logo_emblem_terang: {
+                let i = emblem(true);
+                cc.egui_ctx.load_texture("logo-emblem-terang", egui::ColorImage::from_rgba_unmultiplied([i.width as usize, i.height as usize], &i.rgba), egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)))
             },
         };
         #[cfg(target_os = "android")]
@@ -1087,7 +1093,8 @@ impl App {
         }
         let mut content_ui = ui.new_child(egui::UiBuilder::new().max_rect(content));
         content_ui.horizontal_centered(|ui| {
-            ui.add(egui::Image::new((self.logo.id(), vec2(26.0, 26.0))));
+            let logo_hdr = if ui.ctx().theme() == egui::Theme::Dark { &self.logo_emblem } else { &self.logo_emblem_terang };
+            ui.add(egui::Image::new((logo_hdr.id(), vec2(26.0, 26.0))));
             ui.label(bold("CapCraft").size(15.0));
             ui.menu_button(format!("Menu {}", ic::CARET_DOWN), |ui| {
                 let go = |ui: &mut egui::Ui, l: &str, key: &str| {
@@ -1348,7 +1355,8 @@ impl App {
                     ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
                 }
                 let painter = ui.painter().clone();
-                painter.image(self.logo.id(), egui::Rect::from_min_size(bar.min + vec2(10.0, 7.0), vec2(22.0, 22.0)), egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+                let logo_hdr = if dark { &self.logo_emblem } else { &self.logo_emblem_terang };
+                painter.image(logo_hdr.id(), egui::Rect::from_min_size(bar.min + vec2(10.0, 7.0), vec2(22.0, 22.0)), egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
                 painter.text(bar.min + vec2(40.0, 18.0), Align2::LEFT_CENTER, "CapCraft", egui::FontId::proportional(13.0), icon);
                 self.linux_window_controls(ui, bar, bar_fill);
             });
@@ -1575,6 +1583,14 @@ mod drop_tests {
 /// Logo CapCraft milik pengguna.
 fn logo() -> egui::IconData {
     let i = image::load_from_memory(include_bytes!("../../assets/logo.png")).expect("logo tertanam rusak").into_rgba8();
+    egui::IconData { width: i.width(), height: i.height(), rgba: i.into_raw() }
+}
+
+/// Emblem CapCraft tanpa latar ubin, untuk wordmark di dalam aplikasi.
+/// Varian terang: bagian putih emblem digelapkan supaya terbaca di tema terang.
+fn emblem(terang: bool) -> egui::IconData {
+    let bytes: &[u8] = if terang { include_bytes!("../../assets/emblem-terang.png") } else { include_bytes!("../../assets/emblem.png") };
+    let i = image::load_from_memory(bytes).expect("emblem tertanam rusak").into_rgba8();
     egui::IconData { width: i.width(), height: i.height(), rgba: i.into_raw() }
 }
 

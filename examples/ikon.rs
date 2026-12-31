@@ -1,6 +1,7 @@
 //! Membuat assets/logo.png (ubin ikon) dan assets/capcraft.ico dari logo milik pengguna
-//! (assets/logo-asli.png), plus foreground ikon adaptif Android
-//! (android/res/drawable-xxxhdpi/ikon_depan.png) yang latarnya dihapus (transparan).
+//! (assets/logo-asli.png), emblem transparan untuk wordmark di dalam aplikasi
+//! (assets/emblem.png dan assets/emblem-terang.png), plus foreground ikon adaptif
+//! Android (android/res/drawable-xxxhdpi/ikon_depan.png) yang latarnya dihapus (transparan).
 //! Jalankan: cargo run --example ikon
 use image::{Rgba, RgbaImage, imageops};
 
@@ -93,6 +94,27 @@ fn main() {
             let c = [0, 1, 2].map(|i| ((p.0[i] as f32 - LATAR[i] * (1.0 - a)) / a).clamp(0.0, 255.0) as u8);
             e.put_pixel(x, y, Rgba([c[0], c[1], c[2], (a * 255.0) as u8]));
         }
+    }
+    // Emblem transparan untuk wordmark di dalam aplikasi (tanpa latar ubin).
+    // Glyph menyisakan margin seperti di dalam ubin (376 dari 512) supaya
+    // ukuran tampilannya sama dengan logo ubin sebelumnya.
+    for (nama, terang) in [("assets/emblem.png", false), ("assets/emblem-terang.png", true)] {
+        let mut src_e = e.clone();
+        if terang {
+            // Varian terang: bagian putih/abu digelapkan berdasarkan luminansi.
+            for p in src_e.pixels_mut() {
+                let [r, g, b, a] = p.0;
+                if a > 0 && p.0[..3].iter().max().unwrap() - p.0[..3].iter().min().unwrap() < 42 {
+                    let y = (2126 * r as u32 + 7152 * g as u32 + 722 * b as u32) / 10000;
+                    let t = (255 - y) as f32 / 255.0;
+                    p.0 = [(30.0 + 120.0 * t) as u8, (38.0 + 122.0 * t) as u8, (50.0 + 124.0 * t) as u8, a];
+                }
+            }
+        }
+        let mut kanvas_e = RgbaImage::new(512, 512);
+        let glyph = imageops::resize(&src_e, 376, 376, imageops::FilterType::Lanczos3);
+        imageops::overlay(&mut kanvas_e, &glyph, 68, 68);
+        kanvas_e.save(nama).unwrap();
     }
     let e = imageops::resize(&e, 264, 264, imageops::FilterType::Lanczos3);
     let mut kanvas = RgbaImage::new(432, 432);
