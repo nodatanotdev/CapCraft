@@ -1,0 +1,59 @@
+# Rencana Linux: paket `.deb` resmi CapCraft
+
+Dokumen rencana (belum diimplementasikan). Tujuan akhirnya: setiap rilis GitHub CapCraft memuat `capcraft_<versi>_amd64.deb` di samping installer Windows dan APK Android, tanpa mengubah alur rilis yang sudah jalan.
+
+## Kondisi sekarang
+
+- Kode Linux sudah ada di repo: modul sistem Linux (`src/sistem/linux.rs`), target eframe X11 + Wayland, dialog file lewat xdg-desktop-portal, dan drag-and-drop file media (detail di [LINUX.md](LINUX.md)).
+- Port ini sudah pernah terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04 (catatan di LINUX.md). Pengujian di Zorin oleh pengguna masih berjalan.
+- Workflow `.github/workflows/rilis.yml` **belum** punya job Linux: rilis yang terbit (mis. v0.5.18) hanya berisi installer Windows dan APK. Belum ada skrip packaging (`alat/linux.py`, file `.desktop`) di repo.
+- Di Linux, FFmpeg adalah paket sistem (`/usr/bin/ffmpeg`), bukan bundel dari `vendor/` seperti di Windows. Model subtitle/AI mengikuti mekanisme unduh aplikasi bila fitur dipakai.
+- Pembaruan di Linux saat ini manual (pasang `.deb` baru menimpa yang lama); mekanisme pembaruan otomatis upstream dimatikan di Linux.
+
+## Target rilis
+
+Satu file per rilis: `capcraft_<versi>_amd64.deb` untuk Debian/Ubuntu/Zorin x86_64, berisi:
+
+- `/usr/bin/capcraft` — binary rilis (distrip), dari `cargo build --release`
+- `/usr/share/applications/capcraft.desktop` — entri menu aplikasi (baru, dibuat di fase 1)
+- `/usr/share/icons/hicolor/256x256/apps/capcraft.png` — dari `assets/logo.png`
+- Dependensi runtime seperti tercatat di LINUX.md: `ffmpeg`, `libasound2t64 | libasound2`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libwayland-client0`, `libx11-6`, `libxcb1`, `libgl1`, `libegl1`, `xdg-utils`, `fonts-noto-core | fonts-dejavu-core`
+
+## Rencana tahapan
+
+### Fase 1 — Skrip packaging lokal (`alat/linux.py`)
+
+1. `cargo build --release`, lalu strip binary bila tersedia.
+2. Rakit staging dir sesuai target di atas, tulis `DEBIAN/control` (Package, Version dari `Cargo.toml` + nomor rilis, Section `video`, Depends, Maintainer).
+3. Bangun dengan `dpkg-deb --build` menjadi `dist/capcraft_<versi>_amd64.deb`.
+4. Verifikasi manual di VM/container bersih Ubuntu 24.04 dan Debian 12: `sudo apt install ./capcraft_*.deb`, buka CapCraft dari menu aplikasi, impor media, ekspor video pendek, lalu uninstall bersih (`sudo apt remove capcraft`).
+5. Sekalian jawab pertanyaan terbuka fase ini: apakah model AI (modnet/yunet/wajah) perlu ikut terbungkus di Linux seperti di installer Windows, atau cukup mekanisme unduh aplikasi seperti catatan LINUX.md sekarang.
+
+### Fase 2 — Job Linux di `rilis.yml`
+
+1. Job baru `linux` di `ubuntu-24.04`, mengikuti pola job `windows`/`android` yang ada: checkout, cache Cargo, langkah bahan & nomor versi yang sama, lalu `python alat/linux.py`.
+2. Smoke test headless: binary hasil build dijalankan di bawah `xvfb-run` sebentar (atau subset `tests/ui` offscreen) untuk memastikan tidak langsung crash sebelum jendela pertama; kegagalan smoke test menggagalkan job.
+3. Hasil `.deb` diunggah sebagai artifact `linux`, sejajar artifact `windows` dan `android` sekarang.
+4. Tidak ada perubahan pada penandatanganan: `.deb` lokal tidak memerlukan kunci; yang ditandatangani tetap daftar pembaruan Windows/Android.
+
+### Fase 3 — Terbitkan dan dokumentasi
+
+1. Job `terbit` menyertakan `.deb` ke aset GitHub Release yang sama (`v<versi>`), bersama `.exe`, `.apk`, dan kedua file JSON pembaruan.
+2. README: baris Linux di tabel Unduh berubah dari "direncanakan" menjadi tautan unduh; LINUX.md dibuka dengan cara pasang `.deb` dari Releases (build dari source tetap didokumentasikan sebagai alternatif).
+
+### Fase 4 (opsional, menyusul) — Pembaruan otomatis Linux
+
+Meniru pola Android: `pembaruan-linux.json` bertanda tangan di aset rilis, dan aplikasi Linux memeriksa rilis terbaru lalu menawarkan unduhan `.deb`. Dikerjakan hanya setelah fase 1–3 stabil, karena menyentuh kode pembaruan per platform.
+
+## Risiko dan catatan
+
+- **Headless CI:** GUI egui tidak bisa dibuka langsung di runner tanpa display; smoke test memakai xvfb dan tidak mencakup interaksi manual. Verifikasi visual tetap manual di VM.
+- **Sesi Wayland:** drag-and-drop file saat ini mengandalkan XWayland bila `DISPLAY` tersedia (backend Wayland winit 0.30 belum mengirim event file yang dijatuhkan) — perilaku ini didokumentasikan di LINUX.md dan tidak berubah oleh packaging.
+- **Ukuran dan dependensi:** binary release + dependensi sistem bisa berbeda antar rilis distro; `Depends` ditulis konservatif mengikuti daftar LINUX.md yang sudah terverifikasi di Ubuntu 24.04.
+- **Urutan pengerjaan:** fase 1 bisa dikerjakan dan diverifikasi di mesin Linux mana pun tanpa menyentuh workflow; job CI (fase 2) hanya ditambahkan setelah `.deb` lokal terbukti bisa dipasang bersih.
+
+## Kriteria selesai
+
+- `.deb` dari skrip lokal terpasang bersih di Ubuntu 24.04 dan Debian 12, aplikasi terbuka dari menu, impor + ekspor pendek berhasil, uninstall bersih.
+- Satu run `Rilis CapCraft` hijau menghasilkan rilis berisi `.exe`, `.apk`, **dan** `.deb`.
+- README dan LINUX.md menyebut `.deb` sebagai unduhan resmi yang tersedia.

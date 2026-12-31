@@ -2,7 +2,20 @@
 
 Port Linux CapCraft untuk Debian/Ubuntu/Zorin x86_64. Port ini awalnya kontribusi komunitas dan kini menjadi bagian dari CapCraft.
 
+> **Status:** paket `.deb` resmi sedang direncanakan dan belum diterbitkan di GitHub Releases — lihat [RENCANA-LINUX.md](RENCANA-LINUX.md). Untuk sekarang, bangun dari source (bagian di bawah).
+
+## Build dari source
+
+Pasang Rust lewat [rustup](https://rustup.rs), dependensi sistem pada bagian Dependensi di bawah, dan paket pengembangan (`-dev`) yang diminta compiler bila ada (mis. `libxkbcommon-dev`, `libwayland-dev`, `libx11-dev`). Lalu:
+
+```bash
+cargo build --release
+./target/release/capcraft
+```
+
 ## Pasang paket .deb
+
+Bila file `.deb` sudah tersedia di folder ini (hasil packaging — lihat [RENCANA-LINUX.md](RENCANA-LINUX.md)):
 
 ```bash
 sudo apt install ./capcraft_*.deb
@@ -40,7 +53,7 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 
 ## Kredit dan lisensi
 
-CapCraft © 2026 Vexana Digital, lisensi MIT. Lihat `LICENSE` dan `LISENSI.md`. FFmpeg adalah program terpisah dari paket sistem; lisensinya mengikuti paket FFmpeg distribusi.
+CapCraft © 2026 Vexana Digital (MIT), dikembangkan dan dirawat oleh [nodatanotdev](https://github.com/nodatanotdev). Lihat `LICENSE` dan `LISENSI.md`. FFmpeg adalah program terpisah dari paket sistem; lisensinya mengikuti paket FFmpeg distribusi.
 
 ## Warna per klip
 
