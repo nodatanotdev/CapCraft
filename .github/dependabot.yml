@@ -11,3 +11,7 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # sha2 0.11 terbukti gagal build (PR #29); jangan tawarkan major-nya lagi.
+    ignore:
+      - dependency-name: "sha2"
+        update-types: ["version-update:semver-major"]
