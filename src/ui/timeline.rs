@@ -293,6 +293,13 @@ impl App {
                 self.tl.scroll = (self.tl.scroll - (dx / self.tl.zoom) as f64).max(0.0);
             }
         }
+        // Cubit dua jari di HP untuk zoom timeline (berjangkar di tengah: garis putar).
+        if hp
+            && let Some(z) = ui.input(|i| i.multi_touch().map(|m| m.zoom_delta))
+            && (z - 1.0).abs() > 0.0005
+        {
+            self.tl.zoom = (self.tl.zoom * z).clamp(8.0, 400.0);
+        }
         // Di HP garis putar diam di tengah dan jari menggeser timeline di bawahnya.
         if hp && self.tl.drag.is_none() {
             let (on, dx) = ui.input(|i| {
