@@ -1,9 +1,7 @@
-- HP: menu alat kini di bawah layar, garis putar diam di tengah, dan alat klip muncul saat klip dipilih.
-- Rasio aspek mengikuti video pertama, dengan pilihan 9:16, 16:9, 1:1, 2:1, 2.35:1, dan ukuran sendiri.
-- Retouch wajah, riasan, bentuk wajah dan tubuh, sensor wajah, potong dengan kuas, dan atur cahaya.
-- Gabung klip, klip gabungan, layar terbagi, kurva kecepatan baru sampai 100x, dan grafik keyframe.
-- 72 musik dan 71 efek suara bebas pakai, pencarian suara daring, ucapan jadi lagu, dan teleprompter.
-- Impor dan simpan subtitle SRT/TXT, lirik otomatis, buang kata pengisi, dan cari ucapan.
-- Ekspor sampai 8K, MP4 atau MOV, suara saja, subtitle saja, serta tombol bagikan ke media sosial.
-- Ubah format file dan perkecil video sampai ukuran yang diinginkan.
-- Kode sumber FFmpeg (GPL) yang dipakai CapCraft: https://github.com/nodatanotdev/CapCraft/releases/tag/sumber-ffmpeg-n8.1.4-9.1
+Yang baru:
+- Animasi pembuka baru: logo CapCraft muncul, lalu hurufnya menyala satu per satu selagi aplikasi dimuat.
+- Latar beranda mengikuti musim: kembang api Tahun Baru, Ramadan dengan sabit dan lentera, edisi Kemerdekaan, musim hujan, pagi, senja, dan malam berbintang — lengkap dengan hujan turun, bintang berkelip, dan cahaya melayang.
+- Teks banner beranda kini selalu terbaca jelas berkat panel kaca di belakangnya.
+- Di HP, proyek terakhir bisa digeser ke samping (sampai 8 proyek, gambar lebih besar).
+- Tampilan desktop lebih rapi di layar besar.
+- Sejumlah pembaruan library dan penguatan keamanan di balik layar.
