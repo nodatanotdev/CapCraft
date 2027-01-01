@@ -979,6 +979,9 @@ impl App {
                 cmds.push(cmd);
             }
         });
+        if let Some(id) = freeze_id {
+            self.freeze(id);
+        }
         // Pegangan trim di kedua tepi
         let grip = if self.small { 16.0 } else { 7.0 };
         if !t.locked && !self.blade_mode && r.width() > 2.0 * grip && (!self.small || selected) {
