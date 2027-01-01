@@ -21,15 +21,15 @@ Unduh `capcraft_<versi>_amd64.deb` dari halaman rilis terbaru, lalu:
 sudo apt install ./capcraft_*.deb
 ```
 
-Membuat `.deb` lokal sendiri: setelah `cargo build --release`, jalankan `python alat/linux.py` (membutuhkan `dpkg-deb` dan folder `vendor/models` dari bahan rilis, supaya model AI ikut terbungkus). Hasilnya `dist/capcraft_<versi>_amd64.deb`. Untuk uji struktur paket saja tanpa model, tambahkan `--tanpa-model`.
+Membuat `.deb` lokal sendiri: setelah `cargo build --release`, bangun mesin subtitle dengan `python alat/whisper_linux.py` (membutuhkan `cmake`, `patchelf`, dan compiler C++), lalu jalankan `python alat/linux.py` (membutuhkan `dpkg-deb` dan folder `vendor/models` dari bahan rilis, supaya model AI ikut terbungkus). Hasilnya `dist/capcraft_<versi>_amd64.deb`. Untuk uji struktur paket saja tanpa model dan whisper, tambahkan `--tanpa-model`.
 
 Lalu buka **CapCraft** dari menu aplikasi, atau jalankan `capcraft` di terminal.
 
 ## Dependensi
 
-Paket menarik dependensi Debian/Ubuntu ini lewat apt: `ffmpeg`, `libasound2t64 | libasound2`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libwayland-client0`, `libx11-6`, `libxcb1`, `libgl1`, `libegl1`, `xdg-utils`, `fonts-noto-core | fonts-dejavu-core`.
+Paket menarik dependensi Debian/Ubuntu ini lewat apt: `ffmpeg`, `libasound2t64 | libasound2`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libwayland-client0`, `libx11-6`, `libxcb1`, `libgl1`, `libegl1`, `xdg-utils`, `espeak-ng`, `fonts-noto-core | fonts-dejavu-core`.
 
-Opsional: `libsecret-tools` untuk GNOME Keyring, `espeak-ng` untuk suara pembaca, `xdg-desktop-portal` + portal GNOME untuk dialog file.
+Opsional: `libsecret-tools` untuk GNOME Keyring, `xdg-desktop-portal` + portal GNOME untuk dialog file.
 
 FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprobe`), bukan bundel Windows.
 
@@ -49,8 +49,8 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 - Warna aksen bisa dipilih di Pengaturan (cyan, biru, ungu, pink, merah, oranye, kuning, hijau) dan tersimpan; tema gelap/terang/sistem tetap terpisah.
 - Pengaturan shortcut bisa diganti di Pengaturan; default C untuk cut, D untuk hapus, S dan Delete/Backspace tetap alias. Shortcut CapCut yang aksinya ada juga masuk: Ctrl+B potong, Ctrl+Shift+B potong semua track, B mode pisau, A mode pilih, Ctrl+Shift+D hapus rapatkan, I/O awal/akhir blok, T teks, Ctrl+S simpan, Ctrl+=/- zoom timeline.
 - Seleksi marquee seperti Photoshop/desktop: seret cursor di timeline membentuk kotak, klip/sequence yang kena kotak terpilih dan highlight-nya menetap setelah mouse dilepas, sedangkan kotaknya hilang; blok berikutnya mengganti pilihan. D menghapus klip terpilih, Ctrl+Shift+D atau Shift+Delete menghapus dan merapatkan, Esc membatalkan, klik biasa memilih satu klip. Rentang I/O tetap ada (I awal, O akhir, Shift+B alias akhir) untuk menghapus isi rentang waktu. Alt+seret atau seret bilah nama klip untuk memindahkan klip.
-- Suara pembaca memakai `espeak-ng` bila terpasang.
-- Model AI pemisah latar (MODNet) dan deteksi wajah (YuNet + wajah) ikut di dalam paket `.deb` di `/usr/share/capcraft/models`, sama seperti installer Windows/APK. Model whisper/subtitle diunduh aplikasi saat pertama fitur subtitle dipakai.
+- Suara pembaca memakai `espeak-ng` dari dependensi paket.
+- Model AI pemisah latar (MODNet) dan deteksi wajah (YuNet + wajah) ikut di dalam paket `.deb` di `/usr/share/capcraft/models`, sama seperti installer Windows/APK. Mesin subtitle `whisper-cli` (dibangun `alat/whisper_linux.py` dari whisper.cpp v1.9.6, semua varian CPU) ikut di `/usr/share/capcraft/whisper`. Model suara whisper diunduh aplikasi saat pertama fitur subtitle dipakai.
 - Terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04; pengujian di Zorin pengguna masih berjalan.
 
 ## Kredit dan lisensi
