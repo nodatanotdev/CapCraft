@@ -17,6 +17,7 @@ mod preview;
 mod rasio;
 mod rias;
 mod shortcuts;
+mod splash;
 mod suara;
 pub mod theme;
 mod timeline;
@@ -250,6 +251,7 @@ pub struct App {
     /// Emblem transparan untuk wordmark di dalam aplikasi (tanpa latar ubin).
     logo_emblem: egui::TextureHandle,
     logo_emblem_terang: egui::TextureHandle,
+    splash: splash::Splash,
     sound: bool,
     pub(crate) rias: rias::State,
     pub(crate) sounds: suara::Sounds,
@@ -273,15 +275,13 @@ impl App {
         let crashed = store.crashed();
         let editor = Arc::new(Mutex::new(Editor::new(Project::new("kosong", "Tanpa judul"))));
         let (tx, rx) = channel();
-        crate::media::set_proxy(settings.proxy);
-        crate::text::use_fonts(o.data.join("huruf"));
         let mut preview = cc.wgpu_render_state.as_ref().map(preview::Preview::new);
         let families = preview.as_mut().map(|p| p.families()).unwrap_or_default();
         let first = editor.lock().unwrap().snapshot();
         let mut app = App {
             p: first,
             agent: Agent::new(editor.clone(), lib.clone()),
-            entries: store.list(),
+            entries: if o.open.is_empty() { Vec::new() } else { store.list() },
             agent_ui: agent_panel::AgentUi::new(&settings),
             export: Default::default(),
             store,
@@ -357,6 +357,7 @@ impl App {
                 let i = emblem(true);
                 cc.egui_ctx.load_texture("logo-emblem-terang", egui::ColorImage::from_rgba_unmultiplied([i.width as usize, i.height as usize], &i.rgba), egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)))
             },
+            splash: splash::Splash::default(),
         };
         #[cfg(target_os = "android")]
         {
@@ -1448,6 +1449,10 @@ impl eframe::App for App {
             self.linux_titlebar(ui);
         }
         if !self.in_project {
+            if self.splash_tampil(ui) {
+                self.overlays(&ctx);
+                return;
+            }
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::BrowserBack)) {
                 self.back(&ctx);
             }
