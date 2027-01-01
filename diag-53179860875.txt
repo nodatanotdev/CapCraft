@@ -1,9 +1,0 @@
-exit 101
-error: failed to run custom build command for `alsa-sys v0.4.0`
-
-Caused by:
-  process didn't exit successfully: `/home/runner/work/CapCraft/CapCraft/target/debug/build/alsa-sys/285b6908c0c68dfd/out/build_script_build` (exit status: 101)
-  --- stdout
-  thread 'main' (9693) panicked at /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alsa-sys-0.4.0/build.rs:13:19:
-
-  pkg-config exited with status code 1
