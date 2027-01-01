@@ -3,6 +3,7 @@
 //! Layar ini adalah layar loading — tidak ada tombol lewati; tiga
 //! langkah yang ditunda dari `App::new` dijalankan di sini satu per
 //! frame, dan animasi tidak pernah selesai sebelum langkah itu beres.
+use super::home::fill_cover;
 use super::theme::pal;
 use super::App;
 use eframe::egui::{self, Align2, Color32, FontFamily, FontId, Mesh, Rect, pos2, vec2};
@@ -101,19 +102,31 @@ impl App {
         true
     }
 
-    fn splash_gambar(&self, ui: &egui::Ui) {
+    fn splash_gambar(&mut self, ui: &egui::Ui) {
         let ctx = ui.ctx();
         let rect = ctx.content_rect();
         let p = ui.painter();
         let dark = ctx.theme() == egui::Theme::Dark;
         let a = (1.0 - self.splash.fade).clamp(0.0, 1.0);
-        let (atas, bawah, ink, redup): ((u8, u8, u8), (u8, u8, u8), (u8, u8, u8), f32) = if dark {
-            ((7, 16, 38), (16, 42, 84), (255, 255, 255), 64.0)
+        let (ink, redup): ((u8, u8, u8), f32) = if dark {
+            ((255, 255, 255), 64.0)
         } else {
-            ((238, 244, 250), (205, 225, 242), (16, 32, 48), 80.0)
+            ((16, 32, 48), 80.0)
         };
-        let ca = Color32::from_rgba_unmultiplied(atas.0, atas.1, atas.2, (255.0 * a) as u8);
-        let cb = Color32::from_rgba_unmultiplied(bawah.0, bawah.1, bawah.2, (255.0 * a) as u8);
+        // Pemandangan tema musim di belakang, dilapisi gradien pengaman.
+        let tex = self.art(ctx, super::awal::pilih_tema());
+        fill_cover(p, rect, 0.0, &tex);
+        let (oa, ob): (f32, f32) = if dark { (150.0, 95.0) } else { (205.0, 175.0) };
+        let ca = if dark {
+            Color32::from_rgba_unmultiplied(4, 10, 24, (oa * a) as u8)
+        } else {
+            Color32::from_rgba_unmultiplied(240, 246, 252, (oa * a) as u8)
+        };
+        let cb = if dark {
+            Color32::from_rgba_unmultiplied(4, 10, 24, (ob * a) as u8)
+        } else {
+            Color32::from_rgba_unmultiplied(240, 246, 252, (ob * a) as u8)
+        };
         let mut m = Mesh::default();
         for (pos, c) in [
             (rect.left_top(), ca),
@@ -126,16 +139,6 @@ impl App {
         m.add_triangle(0, 1, 2);
         m.add_triangle(0, 2, 3);
         p.add(m);
-        // Bintang samar di tema gelap, dari sidik yang sama seperti latar beranda.
-        if dark {
-            let h = |k: f32| ((k * 12.9898).sin() * 43758.547).rem_euclid(1.0);
-            for i in 0..40 {
-                let x = rect.left() + h(i as f32 * 3.7 + 1.0) * rect.width();
-                let y = rect.top() + h(i as f32 * 9.1 + 4.0) * rect.height() * 0.62;
-                let al = ((50.0 + 110.0 * h(i as f32 * 5.3 + 9.0)) * a) as u8;
-                p.circle_filled(pos2(x, y), 1.2, Color32::from_white_alpha(al));
-            }
-        }
         // Emblem tanpa latar: muncul sambil membesar sedikit.
         let logo = if dark { &self.logo_emblem } else { &self.logo_emblem_terang };
         let uk = (rect.width() * 0.30).clamp(84.0, 132.0);
