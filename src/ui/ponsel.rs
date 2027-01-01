@@ -44,6 +44,7 @@ enum Do {
     Copy,
     Freeze,
     Reverse,
+    ToggleClip,
     Flip,
     FlipV,
     Turn,
