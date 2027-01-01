@@ -27,8 +27,8 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          cargo test --locked --lib --test tahap7_pembaruan > /tmp/uji.log 2>&1
-          st=$?
+          st=0
+          cargo test --locked --lib --test tahap7_pembaruan > /tmp/uji.log 2>&1 || st=$?
           {
             echo "exit $st"
             if [ $st -eq 0 ]; then
