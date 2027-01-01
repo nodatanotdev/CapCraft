@@ -125,6 +125,14 @@ jobs:
           & "$inst\capcraft.exe" --version
           & "$inst\capcraft.exe" --help | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "--help gagal dengan kode $LASTEXITCODE" }
+          foreach ($f in @("ffmpeg\ffmpeg.exe", "ffmpeg\ffprobe.exe", "whisper\whisper-cli.exe", "models\modnet.onnx", "models\yunet.onnx", "models\wajah.onnx")) {
+            if (-not (Test-Path "$inst\$f")) { throw "berkas paket hilang setelah dipasang: $f (fitur terkait akan gagal)" }
+          }
+          & "$inst\ffmpeg\ffmpeg.exe" -version | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "ffmpeg terpasang gagal dijalankan dengan kode $LASTEXITCODE" }
+          & "$inst\whisper\whisper-cli.exe" --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "whisper-cli terpasang gagal dijalankan dengan kode $LASTEXITCODE" }
+          Write-Host "Berkas paket lengkap dan terpasang bisa dijalankan: ffmpeg, ffprobe, whisper-cli, ketiga model AI."
           $app = Start-Process -FilePath "$inst\capcraft.exe" -PassThru
           Start-Sleep -Seconds 20
           if ($app.HasExited) { throw "CapCraft keluar terlalu cepat dengan kode $($app.ExitCode)" }
@@ -215,6 +223,20 @@ jobs:
           grep -E "Gagal:|error(\[|:)|Error|failed|Killed" buat.log | tail -n 30 | while IFS= read -r l; do echo "::error::$l"; done || true
           cat buat.log
           exit $k
+      - name: Periksa isi APK
+        run: |
+          python - <<'PY'
+          import glob, zipfile
+          apk = sorted(glob.glob("dist/CapCraft-*.apk"))[0]
+          isi = set(zipfile.ZipFile(apk).namelist())
+          wajib = ["lib/arm64-v8a/libcapcraft.so", "lib/arm64-v8a/libffmpeg.so",
+                   "lib/arm64-v8a/libffprobe.so", "lib/arm64-v8a/libwhisper_cli.so",
+                   "assets/modnet.onnx", "assets/yunet.onnx", "assets/wajah.onnx"]
+          hilang = [w for w in wajib if w not in isi]
+          if hilang:
+              raise SystemExit(f"::error::APK kehilangan berkas wajib: {hilang}")
+          print("Isi APK lengkap:", ", ".join(wajib))
+          PY
       - uses: actions/upload-artifact@v7
         with:
           name: android
@@ -245,11 +267,17 @@ jobs:
             pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
             libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev \
             libxcb-xfixes0-dev libasound2-dev libgl1-mesa-dev libegl1-mesa-dev \
-            libssl-dev xvfb
+            libssl-dev xvfb cmake patchelf
       - name: Bahan dan nomor versi
         run: *bahan
+      - name: Pengenal Google
+        env:
+          GOOGLE_TXT: ${{ secrets.GOOGLE_TXT }}
+        run: *google
       - name: Bangun
         run: cargo build --release
+      - name: Whisper Linux
+        run: python3 alat/whisper_linux.py
       - name: Uji asap
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -265,7 +293,7 @@ jobs:
           fi
           echo "Uji asap lolos: aplikasi tetap berjalan di layar virtual."
       - name: Paket .deb
-        run: python3 alat/linux.py --versi "$VERSI" --tanpa-build
+        run: python3 alat/linux.py --versi "$VERSI" --tanpa-build --whisper target/whisper-linux/whisper
       - name: Uji pasang .deb
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -278,6 +306,16 @@ jobs:
             fi
           done
           echo "Model AI terpasang: modnet.onnx, yunet.onnx, wajah.onnx."
+          if [ ! -x /usr/share/capcraft/whisper/whisper-cli ]; then
+            echo "::error::whisper-cli tidak ikut terpasang (subtitle otomatis akan gagal di Linux)."
+            exit 1
+          fi
+          /usr/share/capcraft/whisper/whisper-cli --help >/dev/null
+          if ldd /usr/share/capcraft/whisper/whisper-cli | grep -q "not found"; then
+            echo "::error::Pustaka whisper-cli tidak lengkap: $(ldd /usr/share/capcraft/whisper/whisper-cli | grep 'not found')"
+            exit 1
+          fi
+          echo "Whisper terpasang, bisa dijalankan, dan pustakanya lengkap."
           /usr/bin/capcraft --help >/dev/null
           set +e
           timeout 15 xvfb-run -a --server-args="-screen 0 1280x720x24" /usr/bin/capcraft
