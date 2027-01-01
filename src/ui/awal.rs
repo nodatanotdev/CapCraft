@@ -629,7 +629,7 @@ impl App {
     }
     pub(crate) fn front(&mut self, ui: &mut egui::Ui) {
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
-            let w = ui.available_width() - 8.0;
+            let w = (ui.available_width() - 8.0).min(1120.0);
             ui.set_max_width(w);
             let tex = self.art(ui.ctx(), "spanduk");
             let (r, resp) = ui.allocate_exact_size(vec2(w, 120.0), Sense::click());
@@ -645,6 +645,7 @@ impl App {
             ui.painter().rect_filled(b, 5, ink);
             ui.painter().text(b.center(), Align2::CENTER_CENTER, ic::PLUS, FontId::proportional(17.0), color(0x5CEBF5));
             ui.painter().galley(pos2(left + 42.0, r.center().y - g.size().y / 2.0), g, ink);
+            line(ui.painter(), pos2(left + 42.0, r.center().y + 17.0), w - 80.0, "Video, foto, subtitle otomatis — semua di perangkat ini", FontId::proportional(12.5), Color32::from_rgba_unmultiplied(4, 18, 24, 175));
             ring(ui, &resp, r, 10.0);
             if resp.clicked() {
                 self.new_project();
@@ -903,9 +904,13 @@ impl App {
         let resp = press(ui, r, "Ajakan");
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Ajakan: {big}")));
         let p = ui.painter();
-        line(p, r.min, w - 60.0, small, heavy(13.5), Color32::from_white_alpha(215));
-        let x = line(p, r.min + vec2(0.0, 21.0), w - 90.0, big, heavy(22.0), Color32::WHITE);
-        let b = Rect::from_min_size(r.min + vec2(x + 10.0, 24.0), vec2(16.0, 24.0));
+        // Panel kaca agar teks selalu terbaca di tema latar apa pun.
+        let panel = Rect::from_min_max(r.min - vec2(10.0, 8.0), pos2(r.right() - 52.0, r.bottom() + 8.0));
+        p.rect_filled(panel, 14, Color32::from_black_alpha(70));
+        p.rect_stroke(panel, 14, egui::Stroke::new(1.0, Color32::from_white_alpha(36)), egui::StrokeKind::Inside);
+        line(p, r.min + vec2(12.0, 4.0), w - 84.0, small, heavy(13.5), Color32::from_white_alpha(215));
+        let x = line(p, r.min + vec2(12.0, 25.0), w - 114.0, big, heavy(22.0), Color32::WHITE);
+        let b = Rect::from_min_size(r.min + vec2(x + 22.0, 28.0), vec2(16.0, 24.0));
         p.rect_filled(b, 4, Color32::from_white_alpha(50));
         p.text(b.center(), Align2::CENTER_CENTER, ic::CARET_RIGHT, FontId::proportional(13.0), Color32::WHITE);
         for i in 0..S.len() {
@@ -916,44 +921,52 @@ impl App {
             self.start(Start::Tool(tool(to)));
         }
     }
-    /// Proyek terakhir, lalu tombol ke semua proyek.
+    /// Proyek terakhir sebagai strip geser, lalu kartu ke semua proyek.
     fn phone_recent(&mut self, ui: &mut egui::Ui, w: f32) {
         if self.entries.is_empty() {
             return;
         }
         let c = pal(ui.ctx());
-        let one = ((w - 4.0 * 8.0) / 5.0).min(86.0);
-        let (r, _) = ui.allocate_exact_size(vec2(w, one), Sense::hover());
-        let v: Vec<_> = self.entries.iter().take(4).cloned().collect();
-        for (i, e) in v.iter().enumerate() {
-            let r = Rect::from_min_size(r.min + vec2((one + 8.0) * i as f32, 0.0), vec2(one, one));
-            let resp = press(ui, r, &format!("Buka {}", e.name));
-            let cover = self.cover(ui.ctx(), cover_path(&self.data, &e.id));
-            let p = ui.painter();
-            p.rect_filled(r, 12, c.raised);
-            match cover {
-                Some(t) => {
-                    fill_cover(p, r, 12.0, &t);
-                    p.rect_filled(r, 12, Color32::from_black_alpha(50));
-                }
-                None => {
-                    p.text(r.center() - vec2(0.0, 6.0), Align2::CENTER_CENTER, ic::FILM_STRIP, FontId::proportional(22.0), c.dim);
-                }
-            }
-            let ink = if self.covers.has(&cover_path(&self.data, &e.id)) { Color32::WHITE } else { c.text };
-            p.text(r.left_bottom() + vec2(7.0, -12.0), Align2::LEFT_CENTER, ic::SCISSORS, FontId::proportional(11.0), ink);
-            line(p, r.left_bottom() + vec2(21.0, -19.0), one - 26.0, &e.name, heavy(10.5), ink);
-            if resp.clicked() {
-                self.open_entry(&e.id);
-            }
-        }
-        let r = Rect::from_min_size(r.min + vec2((one + 8.0) * v.len() as f32, 0.0), vec2(one, one));
-        let resp = press(ui, r, "Semua proyek");
-        ui.painter().rect_filled(r, 12, color(0xA9C2CE));
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, ic::CARET_RIGHT, FontId::proportional(20.0), Color32::WHITE);
-        if resp.clicked() {
-            self.go(Shelf::All);
-        }
+        let one = ((w - 4.0 * 8.0) / 5.0).min(104.0);
+        egui::ScrollArea::horizontal()
+            .id_salt("proyek-terakhir-hp")
+            .max_width(w)
+            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    let v: Vec<_> = self.entries.iter().take(8).cloned().collect();
+                    for e in v.iter() {
+                        let (r, _) = ui.allocate_exact_size(vec2(one, one), Sense::hover());
+                        let resp = press(ui, r, &format!("Buka {}", e.name));
+                        let cover = self.cover(ui.ctx(), cover_path(&self.data, &e.id));
+                        let p = ui.painter();
+                        p.rect_filled(r, 12, c.raised);
+                        match cover {
+                            Some(t) => {
+                                fill_cover(p, r, 12.0, &t);
+                                p.rect_filled(r, 12, Color32::from_black_alpha(50));
+                            }
+                            None => {
+                                p.text(r.center() - vec2(0.0, 6.0), Align2::CENTER_CENTER, ic::FILM_STRIP, FontId::proportional(22.0), c.dim);
+                            }
+                        }
+                        let ink = if self.covers.has(&cover_path(&self.data, &e.id)) { Color32::WHITE } else { c.text };
+                        p.text(r.left_bottom() + vec2(7.0, -12.0), Align2::LEFT_CENTER, ic::SCISSORS, FontId::proportional(11.0), ink);
+                        line(p, r.left_bottom() + vec2(21.0, -19.0), one - 26.0, &e.name, heavy(10.5), ink);
+                        if resp.clicked() {
+                            self.open_entry(&e.id);
+                        }
+                    }
+                    let (r, _) = ui.allocate_exact_size(vec2(one, one), Sense::hover());
+                    let resp = press(ui, r, "Semua proyek");
+                    ui.painter().rect_filled(r, 12, color(0xA9C2CE));
+                    ui.painter().text(r.center(), Align2::CENTER_CENTER, ic::CARET_RIGHT, FontId::proportional(20.0), Color32::WHITE);
+                    if resp.clicked() {
+                        self.go(Shelf::All);
+                    }
+                });
+            });
     }
     /// Menu bawah HP.
     pub(crate) fn home_tabs(&mut self, ui: &mut egui::Ui) {
