@@ -109,6 +109,9 @@ const fn ctrl(key: Key) -> Chord { Chord::new(true, false, false, key) }
 
 pub(crate) const ACTIONS: &[Action] = &[
     Action { id: "play", label: "Putar / jeda", default: plain(Key::Space), aliases: &[] },
+    Action { id: "shuttle_back", label: "Geser mundur cepat (J berulang = makin cepat)", default: plain(Key::J), aliases: &[] },
+    Action { id: "shuttle_stop", label: "Berhenti geser cepat", default: plain(Key::K), aliases: &[] },
+    Action { id: "shuttle_fwd", label: "Geser maju cepat (L berulang = makin cepat)", default: plain(Key::L), aliases: &[] },
     Action { id: "split", label: "Cut / potong klip", default: plain(Key::C), aliases: &[plain(Key::S), ctrl(Key::B)] },
     Action { id: "split_all", label: "Potong semua track", default: Chord::new(true, true, false, Key::B), aliases: &[] },
     Action { id: "blade", label: "Mode pisau / blade", default: plain(Key::B), aliases: &[] },

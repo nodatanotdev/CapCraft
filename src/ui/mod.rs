@@ -877,6 +877,18 @@ impl App {
             }
             ctx.request_repaint();
         }
+        if self.shuttle != 0.0 {
+            // Geser cepat J/K/L: playhead meluncur tanpa suara; berhenti sendiri di ujung.
+            self.player.pause();
+            let dt = ctx.input(|i| i.predicted_dt);
+            let dur = self.p.duration();
+            let next = self.playhead + (self.shuttle * dt * TPS as f32) as i64;
+            self.playhead = next.clamp(0, dur);
+            if (self.shuttle < 0.0 && self.playhead == 0) || (self.shuttle > 0.0 && self.playhead == dur) {
+                self.shuttle = 0.0;
+            }
+            ctx.request_repaint();
+        }
         self.pending_subtitle();
         self.pending_scenes();
         self.watch_sample(ctx);
@@ -946,6 +958,21 @@ impl App {
         }
         if action_hit(ctx, "play") {
             self.toggle_play();
+        }
+        if action_hit(ctx, "toggle_clip") {
+            self.toggle_clip_enabled();
+        }
+        if action_hit(ctx, "shuttle_back") {
+            self.player.pause();
+            self.shuttle = if self.shuttle > 0.0 { -1.0 } else { (self.shuttle - 1.0).max(-8.0) };
+        }
+        if action_hit(ctx, "shuttle_fwd") {
+            self.player.pause();
+            self.shuttle = if self.shuttle < 0.0 { 1.0 } else { (self.shuttle + 1.0).min(8.0) };
+        }
+        if action_hit(ctx, "shuttle_stop") {
+            self.shuttle = 0.0;
+            self.player.pause();
         }
         // Yang memakai Shift/Ctrl diperiksa dulu: Ctrl+B juga cocok saat Shift ditekan.
         if action_hit(ctx, "split_all") {
