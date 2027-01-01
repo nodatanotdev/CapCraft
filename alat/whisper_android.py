@@ -1,6 +1,6 @@
 """Membuat whisper.cpp untuk Android dari kode sumber resminya (versi dikunci).
 Pemakaian: python alat/whisper_android.py   Hasil: vendor/android/<abi>/lib*.so"""
-import io, shutil, subprocess, sys, tarfile, urllib.request
+import hashlib, io, shutil, subprocess, sys, tarfile, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -8,10 +8,13 @@ sys.path.insert(0, str(ROOT / "android"))
 from alat import API, NDK, SDK
 
 VERSI, COMMIT = "v1.9.6", "96ec4d9823e9d0211944172da35f9f29134af990"
+TAR_SHA = "4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7"  # sidik tarball commit di atas; gagal keras bila tidak cocok
 kerja = ROOT / "target/android/whisper"
 src = kerja / f"whisper.cpp-{COMMIT}"
 if not src.exists():
     b = urllib.request.urlopen(f"https://github.com/ggml-org/whisper.cpp/archive/{COMMIT}.tar.gz", timeout=120).read()
+    if hashlib.sha256(b).hexdigest() != TAR_SHA:
+        sys.exit(f"tarball whisper.cpp tidak cocok sidiknya: {hashlib.sha256(b).hexdigest()}")
     with tarfile.open(fileobj=io.BytesIO(b)) as t:
         t.extractall(kerja, filter="data")
 cmake = next((SDK / "cmake").glob("*/bin/cmake.exe"))

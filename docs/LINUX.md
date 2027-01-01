@@ -29,7 +29,7 @@ Lalu buka **CapCraft** dari menu aplikasi, atau jalankan `capcraft` di terminal.
 
 Paket menarik dependensi Debian/Ubuntu ini lewat apt: `ffmpeg`, `libasound2t64 | libasound2`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libwayland-client0`, `libx11-6`, `libxcb1`, `libgl1`, `libegl1`, `xdg-utils`, `espeak-ng`, `fonts-noto-core | fonts-dejavu-core`.
 
-Opsional: `libsecret-tools` untuk GNOME Keyring, `xdg-desktop-portal` + portal GNOME untuk dialog file.
+Opsional: `xdg-desktop-portal` + portal GNOME untuk dialog file.
 
 FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprobe`), bukan bundel Windows.
 

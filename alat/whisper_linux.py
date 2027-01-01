@@ -4,11 +4,12 @@ Hasil: target/whisper-linux/whisper/ berisi whisper-cli + pustaka ggml/whisper
 (semua varian CPU, dipilih saat berjalan) dengan rpath $ORIGIN, siap dibungkus
 alat/linux.py ke /usr/share/capcraft/whisper di dalam .deb.
 Butuh cmake, compiler C++, dan patchelf (di CI dipasang oleh job linux)."""
-import io, os, shutil, subprocess, sys, tarfile, urllib.request
+import hashlib, io, os, shutil, subprocess, sys, tarfile, urllib.request
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 VERSI, COMMIT = "v1.9.6", "96ec4d9823e9d0211944172da35f9f29134af990"
+TAR_SHA = "4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7"  # sidik tarball commit di atas; gagal keras bila tidak cocok
 kerja = root / "target" / "whisper-linux"
 src = kerja / f"whisper.cpp-{COMMIT}"
 paket = kerja / "whisper"
@@ -25,6 +26,11 @@ if not src.exists():
         print(f"mengunduh whisper.cpp {VERSI} ...")
         arsip.write_bytes(urllib.request.urlopen(
             f"https://github.com/ggml-org/whisper.cpp/archive/{COMMIT}.tar.gz", timeout=300).read())
+    sidik = hashlib.sha256(arsip.read_bytes()).hexdigest()
+    if sidik != TAR_SHA:
+        sys.exit(f"tarball whisper.cpp tidak cocok sidiknya: {sidik}\n"
+                 f"Hapus {arsip} dan coba lagi; bila memang berubah di upstream, "
+                 "perbarui TAR_SHA di skrip ini setelah meninjaunya.")
     with tarfile.open(arsip, "r:gz") as t:
         try:
             t.extractall(kerja, filter="data")

@@ -16,7 +16,7 @@ root = Path(__file__).resolve().parent.parent
 # Dependensi runtime; selaras docs/LINUX.md.
 DEPENDS = ("ffmpeg, libasound2t64 | libasound2, libxkbcommon0, "
            "libxkbcommon-x11-0, libwayland-client0, libx11-6, libxcb1, "
-           "libgl1, libegl1, xdg-utils, espeak-ng, fonts-noto-core | fonts-dejavu-core")
+           "libgl1, libegl1, xdg-utils, espeak-ng, libsecret-tools, fonts-noto-core | fonts-dejavu-core")
 
 
 def versi_cargo():
@@ -63,7 +63,7 @@ def main():
         biner = root / "target" / "release" / "capcraft"
         if bangun and not biner.exists():
             print("cargo build --release ...")
-            subprocess.run(["cargo", "build", "--release"], cwd=root, check=True)
+            subprocess.run(["cargo", "build", "--locked", "--release"], cwd=root, check=True)
     if not biner.exists():
         sys.exit(f"binary tidak ditemukan: {biner}\n"
                  "Jalankan cargo build --release dulu, atau pakai --binary PATH.")

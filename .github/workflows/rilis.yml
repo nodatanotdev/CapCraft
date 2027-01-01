@@ -27,7 +27,9 @@ jobs:
       versi: ${{ steps.versi.outputs.versi }}
       bahan: ${{ steps.versi.outputs.bahan }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Kunci dan izin
         env:
           RILIS_KUNCI: ${{ secrets.RILIS_KUNCI }}
@@ -61,9 +63,11 @@ jobs:
       BAHAN: ${{ needs.siap.outputs.bahan }}
       ALAMAT: ${{ github.server_url }}/${{ github.repository }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ~/.cargo/registry
@@ -75,13 +79,13 @@ jobs:
           # Bahan diambil dari rilis repo asal karena rilis bahan di repo ini
           # belum dibuat (dibuat "Kirim ke GitHub.cmd"). Sidiknya diverifikasi
           # oleh alat/bahan.py terhadap alat/bahan.json, jadi aman.
-          mkdir -p target && curl -fsSL -o target/capcraft-bahan.zip "https://github.com/thumanggors/cancut/releases/download/$BAHAN/cancut-bahan.zip"
+          mkdir -p target && curl -fsSL --proto '=https' -o target/capcraft-bahan.zip "https://github.com/thumanggors/cancut/releases/download/$BAHAN/cancut-bahan.zip"
           python alat/bahan.py buka target/capcraft-bahan.zip
           python alat/versi.py pasang "$VERSI" "$ALAMAT"
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
-      - run: cargo test --lib --test tahap7_pembaruan
-      - run: cargo build --example rilis
-      - uses: actions/upload-artifact@v7
+      - run: cargo test --locked --lib --test tahap7_pembaruan
+      - run: cargo build --locked --example rilis
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: alat-rilis
           path: target/debug/examples/rilis.exe
@@ -94,9 +98,11 @@ jobs:
     timeout-minutes: 120
     env: *isi
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ~/.cargo/registry
@@ -144,7 +150,7 @@ jobs:
           if (Test-Path $inst) { throw "folder instalasi masih tersisa setelah uninstall" }
           if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CapCraft' -ErrorAction SilentlyContinue) { throw "entri uninstall masih terdaftar" }
           Write-Host "Uji pasang-jalan-uninstall lolos untuk $env:VERSI."
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows
           path: dist/CapCraft-Setup-*.exe
@@ -158,9 +164,11 @@ jobs:
     timeout-minutes: 120
     env: *isi
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ~/.cargo/registry
@@ -237,7 +245,7 @@ jobs:
               raise SystemExit(f"::error::APK kehilangan berkas wajib: {hilang}")
           print("Isi APK lengkap:", ", ".join(wajib))
           PY
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: android
           path: dist/CapCraft-*.apk
@@ -251,9 +259,11 @@ jobs:
     timeout-minutes: 120
     env: *isi
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # Sebelum nomor versi mengubah Cargo.lock, supaya kunci cache-nya tetap.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ~/.cargo/registry
@@ -275,7 +285,7 @@ jobs:
           GOOGLE_TXT: ${{ secrets.GOOGLE_TXT }}
         run: *google
       - name: Bangun
-        run: cargo build --release
+        run: cargo build --locked --release
       - name: Whisper Linux
         run: python3 alat/whisper_linux.py
       - name: Uji asap
@@ -327,7 +337,7 @@ jobs:
           fi
           sudo apt-get remove -y capcraft
           echo "Uji pasang .deb lolos."
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: linux
           path: dist/capcraft_*.deb
@@ -343,8 +353,10 @@ jobs:
     env:
       VERSI: ${{ needs.siap.outputs.versi }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: hasil
           merge-multiple: true

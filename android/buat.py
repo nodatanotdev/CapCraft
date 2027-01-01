@@ -39,7 +39,7 @@ if not uji:
 if not uji:
     jalan(sys.executable, ROOT / "alat/lisensi.py", stdout=subprocess.DEVNULL)
 if "--tanpa-rust" not in sys.argv:
-    jalan("cargo", "rustc", "--lib", "--crate-type", "cdylib", "-j", os.environ.get("CAPCRAFT_J", "7"), "--target", TRIPLE[abi], "--target-dir", "target/hp", *profil, cwd=ROOT, env=env)
+    jalan("cargo", "rustc", "--locked", "--lib", "--crate-type", "cdylib", "-j", os.environ.get("CAPCRAFT_J", "7"), "--target", TRIPLE[abi], "--target-dir", "target/hp", *profil, cwd=ROOT, env=env)
 pustaka = ROOT / "target/hp" / TRIPLE[abi] / ("debug" if uji else "release") / "libcapcraft.so"
 data = pustaka.read_bytes()
 nama = rumah.name
@@ -87,5 +87,5 @@ jalan(jdk() / "java.exe", "-jar", BANGUN / "lib/apksigner.jar", "sign", "--ks", 
 jalan(jdk() / "java.exe", "-jar", BANGUN / "lib/apksigner.jar", "verify", "--min-sdk-version", API, apk)
 tujuan = kerja if uji else ROOT / "dist"
 if "--tanpa-daftar" not in sys.argv:
-    jalan("cargo", "run", "-q", "--example", "rilis", "--", "tanda", rahasia / "kunci-rilis.txt", versi, apk, ROOT / "installer/catatan-rilis.txt", tujuan / "pembaruan-android.json", cwd=ROOT)
+    jalan("cargo", "run", "--locked", "-q", "--example", "rilis", "--", "tanda", rahasia / "kunci-rilis.txt", versi, apk, ROOT / "installer/catatan-rilis.txt", tujuan / "pembaruan-android.json", cwd=ROOT)
 print(f"{apk.name}: {apk.stat().st_size / 1e6:.0f} MB, sha256 {hashlib.sha256(apk.read_bytes()).hexdigest()}")
