@@ -11,7 +11,7 @@ subprocess.run([sys.executable, root / "alat/lisensi.py"], check=True)
 home = os.environ.get("CARGO_HOME") or str(Path.home() / ".cargo")
 flags = [f"--remap-path-prefix={Path.home()}=~", f"--remap-path-prefix={home}=cargo", f"--remap-path-prefix={root}=capcraft"]
 env = {**os.environ, "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(flags)}
-subprocess.run(["cargo", "build", "--release", "--bin", "capcraft"], cwd=root, env=env, check=True)
+subprocess.run(["cargo", "build", "--locked", "--release", "--bin", "capcraft"], cwd=root, env=env, check=True)
 # Pustaka C tetap menanam lokasi kompilasi; nama akun pembuat diganti huruf x sama panjang.
 exe = root / "target/paket/capcraft.exe"
 exe.parent.mkdir(exist_ok=True)
@@ -36,7 +36,7 @@ if "--tanpa-daftar" in sys.argv:
 elif rahasia.exists():
     daftar_versi = out.with_name("pembaruan.json")
     catatan = root / "installer/catatan-rilis.txt"
-    subprocess.run(["cargo", "run", "-q", "--example", "rilis", "--", "tanda", rahasia, versi, out, catatan, daftar_versi], cwd=root, check=True)
+    subprocess.run(["cargo", "run", "--locked", "-q", "--example", "rilis", "--", "tanda", rahasia, versi, out, catatan, daftar_versi], cwd=root, check=True)
     print("pembaruan.json: unggah bersama installernya")
 else:
     print("PERINGATAN: rahasia/kunci-rilis.txt tidak ada, jadi pembaruan otomatis untuk versi ini tidak dibuat")

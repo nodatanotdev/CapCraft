@@ -46,7 +46,7 @@ def utama():
         if q.name != ".gitignore" and q.is_file():
             b = q.read_bytes()
             rahasia += [b] if q.suffix == ".p12" else [t for t in re.split(rb"[^A-Za-z0-9+/=_-]+", b) if len(t) > 20 and t not in publik]
-    pribadi = [k.encode() for k in [getpass.getuser(), *sys.argv[1:]] if len(k) > 3]
+    pribadi = [k.encode() for k in [getpass.getuser(), *sys.argv[1:]] if len(k) > 3 and k.lower() not in ("user", "runner", "ubuntu", "admin", "root", "test")]
     for p in v:
         f, b = p.relative_to(root).as_posix(), p.read_bytes()
         if NAMA.search(f):
@@ -59,7 +59,7 @@ def utama():
             temuan.append(f"{f}: menyebut nama akun atau kata pribadi")
         for n, pola in POLA.items():
             for m in re.finditer(pola, b):
-                temuan.append(f"{f}:{b.count(b'\n', 0, m.start()) + 1}: {n}")
+                temuan.append(f"{f}:{b.count(bytes([10]), 0, m.start()) + 1}: {n}")
     besar = sorted(v, key=lambda p: -p.stat().st_size)[:5]
     print(f"{len(v)} file, {sum(p.stat().st_size for p in v) / 1e6:.1f} MB. Terbesar: " + ", ".join(f"{p.relative_to(root).as_posix()} {p.stat().st_size / 1e6:.1f} MB" for p in besar))
     print("\n".join(f"PERIKSA  {t}" for t in temuan) if temuan else "Bersih: tidak ada temuan.")
