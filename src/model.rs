@@ -918,6 +918,7 @@ impl Clip {
             keep_pitch: true,
             volume: 1.0,
             muted: false,
+            enabled: true,
             fade_in: 0,
             fade_out: 0,
             video_fade_in: 0,
