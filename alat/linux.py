@@ -1,6 +1,10 @@
 """Paket .deb Linux dari binary hasil `cargo build --release` (Fase 1 docs/RENCANA-LINUX.md).
-python alat/linux.py [--versi X.Y.Z] [--binary PATH] [--tanpa-build]
-Hasil: dist/capcraft_<versi>_amd64.deb. Versi default dari Cargo.toml; di CI pakai --versi $VERSI."""
+python alat/linux.py [--versi X.Y.Z] [--binary PATH] [--tanpa-build] [--tanpa-model]
+Hasil: dist/capcraft_<versi>_amd64.deb. Versi default dari Cargo.toml; di CI pakai --versi $VERSI.
+Model AI (modnet untuk hapus latar, yunet+wajah untuk deteksi wajah) ikut terbungkus di
+/usr/share/capcraft/models seperti installer Windows/APK — tanpa itu fitur AI di Linux
+gagal ("model tidak ditemukan"). Siapkan vendor/models dulu (bahan rilis), atau pakai
+--tanpa-model hanya untuk uji struktur paket."""
 import os, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -21,10 +25,11 @@ def versi_cargo():
 
 
 def argumen():
-    """(versi, binary, bangun) dari argumen baris perintah dan lingkungan."""
+    """(versi, binary, bangun, model) dari argumen baris perintah dan lingkungan."""
     versi = os.environ.get("VERSI") or versi_cargo()
     biner = None
     bangun = True
+    model = True
     argv = sys.argv[1:]
     i = 0
     while i < len(argv):
@@ -35,15 +40,17 @@ def argumen():
             biner, i = Path(argv[i + 1]), i + 2
         elif a == "--tanpa-build":
             bangun, i = False, i + 1
+        elif a == "--tanpa-model":
+            model, i = False, i + 1
         else:
             sys.exit(__doc__)
     if not re.fullmatch(r"\d+\.\d+\.\d+", versi):
         sys.exit(f"--versi harus bentuk X.Y.Z, dapat: {versi}")
-    return versi, biner, bangun
+    return versi, biner, bangun, model
 
 
 def main():
-    versi, biner, bangun = argumen()
+    versi, biner, bangun, model = argumen()
     if not shutil.which("dpkg-deb"):
         sys.exit("dpkg-deb tidak ditemukan; skrip ini perlu Debian/Ubuntu (paket dpkg).")
     if biner is None:
@@ -73,6 +80,22 @@ def main():
     meja = tahap / "usr" / "share" / "applications"
     meja.mkdir(parents=True)
     shutil.copy2(root / "assets" / "capcraft.desktop", meja / "capcraft.desktop")
+
+    if model:
+        # Sama seperti installer Windows/APK: model AI ikut terbungkus, dicari
+        # aplikasi di /usr/share/capcraft/models (lihat tools::find). Tanpa ini
+        # hapus latar & deteksi wajah gagal di Linux: "model tidak ditemukan".
+        model_dir = tahap / "usr" / "share" / "capcraft" / "models"
+        model_dir.mkdir(parents=True)
+        for nama in ("modnet.onnx", "yunet.onnx", "wajah.onnx"):
+            asal = root / "vendor" / "models" / nama
+            if not asal.is_file():
+                sys.exit(f"model AI tidak ditemukan: {asal}\n"
+                         "Unduh bahan rilis dulu, atau pakai --tanpa-model untuk paket uji tanpa model.")
+            shutil.copy2(asal, model_dir / nama)
+        lisensi = root / "vendor" / "models" / "yunet-LICENSE.txt"
+        if lisensi.is_file():
+            shutil.copy2(lisensi, model_dir / lisensi.name)
 
     ukuran = sum(p.stat().st_size for p in tahap.rglob("*") if p.is_file()) // 1024
     kontrol = tahap / "DEBIAN"

@@ -271,6 +271,13 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           sudo apt-get install -y ./dist/capcraft_"$VERSI"_amd64.deb
+          for m in modnet.onnx yunet.onnx wajah.onnx; do
+            if [ ! -s "/usr/share/capcraft/models/$m" ]; then
+              echo "::error::Model AI $m tidak ikut terpasang di /usr/share/capcraft/models (hapus latar/deteksi wajah akan gagal di Linux)."
+              exit 1
+            fi
+          done
+          echo "Model AI terpasang: modnet.onnx, yunet.onnx, wajah.onnx."
           /usr/bin/capcraft --help >/dev/null
           set +e
           timeout 15 xvfb-run -a --server-args="-screen 0 1280x720x24" /usr/bin/capcraft
