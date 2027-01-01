@@ -261,6 +261,11 @@ impl App {
                     if super::theme::icon_btn(ui, true, if self.full { ic::CORNERS_IN } else { ic::CORNERS_OUT }, if self.full { "Keluar dari layar penuh" } else { "Layar penuh" }, "") {
                         self.set_full(ui.ctx(), !self.full);
                     }
+                    let idle = self.lib.jobs.lock().unwrap().iter().all(|j| j.finished.load(std::sync::atomic::Ordering::Relaxed)) && !self.export.running();
+                    let prox = egui::Button::new(RichText::new(if self.settings.proxy { "Proksi" } else { "Asli" }).size(12.0)).fill(Color32::TRANSPARENT);
+                    if ui.add_enabled(idle, prox).on_hover_text(if self.settings.proxy { "Mode proxy aktif: pratinjau memakai salinan ringan. Klik untuk memakai file asli." } else { "Pratinjau memakai file asli. Klik untuk mode proxy supaya 4K tetap lancar." }).clicked() {
+                        self.set_proxy(!self.settings.proxy);
+                    }
                     let m = ui.menu_button(RichText::new(self.ratio_name()).size(12.0), |ui| {
                         if self.ratio_list(ui, true) {
                             ui.close();

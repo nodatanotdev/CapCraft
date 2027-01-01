@@ -215,6 +215,19 @@ impl App {
                 if resp.clicked() {
                     self.toggle_pack();
                 }
+                let (r, resp) = ui.allocate_exact_size(vec2(46.0, 36.0), Sense::click());
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, self.settings.proxy, "Mode proxy"));
+                if resp.is_pointer_button_down_on() {
+                    ui.painter().rect_filled(r.shrink2(vec2(3.0, 5.0)), 8, c.raised);
+                }
+                ui.painter().text(r.center() - vec2(0.0, 6.0), Align2::CENTER_CENTER, if self.settings.proxy { "PROKSI" } else { "ASLI" }, FontId::new(10.0, FontFamily::Name("bold".into())), if self.settings.proxy { c.accent } else { c.text });
+                ui.painter().text(r.center() + vec2(0.0, 8.0), Align2::CENTER_CENTER, "pratinjau", FontId::proportional(9.0), c.dim);
+                if resp.clicked() {
+                    let idle = self.lib.jobs.lock().unwrap().iter().all(|j| j.finished.load(std::sync::atomic::Ordering::Relaxed)) && !self.export.running();
+                    if idle {
+                        self.set_proxy(!self.settings.proxy);
+                    }
+                }
             });
         });
         let play = self.player.playing();
