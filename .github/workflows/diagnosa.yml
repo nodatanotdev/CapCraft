@@ -1,54 +1,47 @@
-# Workflow sementara: jalankan cargo test dan tulis ringkasan error sebagai file di branch PR.
-# Dihapus sebelum merge perbaikan akhir; tidak pernah masuk ke main.
+# Workflow sementara: jalankan cargo test tahap7 persis seperti job rilis (Windows),
+# lalu tulis ringkasan errornya sebagai file di branch PR. Dihapus sebelum merge perbaikan.
 name: Diagnosa sementara
 on: [pull_request]
 permissions:
   contents: write
 jobs:
   uji:
-    runs-on: ubuntu-latest
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
-        with:
-          path: |
-            ~/.cargo/registry
-            target
-          key: diagnosa-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: |
-            diagnosa-${{ runner.os }}-
       - name: cargo test tahap7 + tulis hasil
-        shell: bash
+        shell: python
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_REF: ${{ github.head_ref }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          st=0
-          cargo test --locked --lib --test tahap7_pembaruan > /tmp/uji.log 2>&1 || st=$?
-          {
-            echo "exit $st"
-            if [ $st -eq 0 ]; then
-              echo "LULUS"
-            else
-              grep -E '^error(\[|:)' -A4 /tmp/uji.log || true
-              grep -E 'FAILED|panicked|failures:' -A2 /tmp/uji.log || true
-            fi
-          } > /tmp/ringkasan.txt
-          python3 - <<'PYEOF'
-          import json, base64, subprocess, os
-          body = open("/tmp/ringkasan.txt", "rb").read()
+          import subprocess, json, base64, os, sys
+          p = subprocess.run(["cargo", "test", "--locked", "--lib", "--test", "tahap7_pembaruan"],
+                             capture_output=True, text=True)
+          log = (p.stdout or "") + "\n" + (p.stderr or "")
+          if p.returncode == 0:
+              ringkasan = "exit 0\nLULUS\n"
+          else:
+              lines = log.splitlines()
+              out = [f"exit {p.returncode}"]
+              for i, l in enumerate(lines):
+                  if l.startswith("error"):
+                      out.extend(lines[i:i + 4])
+              for i, l in enumerate(lines):
+                  if "FAILED" in l or "panicked" in l:
+                      out.extend(lines[i:i + 2])
+              ringkasan = "\n".join(out[:120]) + "\n"
           payload = {
               "message": "diagnosa sementara (hapus)",
-              "content": base64.b64encode(body).decode(),
+              "content": base64.b64encode(ringkasan.encode()).decode(),
               "branch": os.environ["HEAD_REF"],
           }
           path = f"repos/{os.environ['REPO']}/contents/diag-{os.environ['RUN_ID']}.txt"
-          jalankan = subprocess.run(["gh", "api", "-X", "PUT", path, "--input", "-"],
-                                    input=json.dumps(payload).encode())
-          print("PUT diag:", jalankan.returncode)
-          PYEOF
-          exit $st
+          r = subprocess.run(["gh", "api", "-X", "PUT", path, "--input", "-"],
+                             input=json.dumps(payload).encode())
+          print("PUT diag:", r.returncode)
+          sys.exit(p.returncode)
