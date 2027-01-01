@@ -1,0 +1,30 @@
+# Workflow sementara untuk membaca pesan error cargo test lewat anotasi.
+# Dihapus sebelum merge perbaikan akhir; tidak pernah masuk ke main.
+name: Diagnosa sementara
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: cargo test tahap7 + ringkas error
+        shell: bash
+        run: |
+          cargo test --locked --lib --test tahap7_pembaruan > /tmp/uji.log 2>&1
+          st=$?
+          if [ $st -ne 0 ]; then
+            grep -E '^error(\[|:)' -A3 /tmp/uji.log | head -100 | while IFS= read -r l; do
+              l=${l//%/%%}
+              echo "::error title=Diagnosa::$l"
+            done
+            grep -E 'FAILED|panicked|^test .* \.\.\. FAILED' /tmp/uji.log | head -12 | while IFS= read -r l; do
+              echo "::error title=TestGagal::$l"
+            done
+          else
+            echo "::notice title=Diagnosa::cargo test LULUS"
+          fi
+          exit $st
