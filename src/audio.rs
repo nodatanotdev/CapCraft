@@ -49,7 +49,7 @@ impl Mixer {
         let mut parts = vec![];
         for t in p.tracks.iter().filter(|t| !t.muted && t.kind != TrackKind::Text) {
             for (i, c) in t.clips.iter().enumerate() {
-                if c.muted {
+                if c.muted || !c.enabled {
                     continue;
                 }
                 let (pcm, akey, is_clean) = if let Content::Group(inner) = &c.content {

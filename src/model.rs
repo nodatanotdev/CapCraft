@@ -825,6 +825,9 @@ pub struct Clip {
     pub volume: f32,
     #[serde(default)]
     pub muted: bool,
+    /// Klip ikut digambar & berbunyi bila true (tombol V / ikon mata). Proyek lama: true.
+    #[serde(default = "yes")]
+    pub enabled: bool,
     #[serde(default)]
     pub fade_in: Ticks,
     #[serde(default)]

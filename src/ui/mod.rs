@@ -565,6 +565,19 @@ impl App {
             self.player.play(self.playhead);
         }
     }
+    /// V: aktif/nonaktifkan klip terpilih; tanpa pilihan, klip yang dilalui garis putar.
+    pub(crate) fn toggle_clip_enabled(&mut self) {
+        let mut ids: Vec<u64> = self.selection.iter().copied().filter(|c| self.p.clip(*c).is_some()).collect();
+        if ids.is_empty() {
+            ids = self.p.clips().filter(|c| self.playhead >= c.start && self.playhead < c.end()).map(|c| c.id).collect();
+        }
+        if ids.is_empty() {
+            return;
+        }
+        let enable = ids.iter().any(|id| !self.p.clip(*id).unwrap().enabled);
+        let commands = ids.into_iter().map(|clip| Command::SetClip { clip, set: ClipPatch { enabled: Some(enable), ..Default::default() } }).collect();
+        self.run(Command::Batch { label: if enable { "Aktifkan klip".into() } else { "Nonaktifkan klip".into() }, commands, atomic: true });
+    }
     pub fn split(&mut self) {
         let at = secs(self.playhead);
         let ids: Vec<u64> = self.selection.iter().copied().filter(|c| self.p.clip(*c).is_some_and(|c| self.playhead > c.start && self.playhead < c.end())).collect();

@@ -150,6 +150,10 @@ impl App {
         let seen = one.as_ref().is_some_and(|(t, _)| *t != TrackKind::Audio);
         let video = seen && kind == Some(MediaKind::Video);
         let id = one.as_ref().map_or(0, |(_, c)| c.id);
+        if btn(ui, one.is_some(), if one.as_ref().is_some_and(|(_, c)| c.enabled) { ic::EYE } else { ic::EYE_SLASH }, if one.as_ref().is_some_and(|(_, c)| c.enabled) { "Nonaktifkan klip" } else { "Aktifkan klip" }, "V") {
+            let v = !one.as_ref().unwrap().1.enabled;
+            self.run(Command::SetClip { clip: id, set: ClipPatch { enabled: Some(v), ..Default::default() } });
+        }
         if btn(ui, video, ic::SNOWFLAKE, "Gambar diam", "sisipkan 3 detik di garis putar") {
             self.freeze(id);
         }

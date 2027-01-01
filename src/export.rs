@@ -509,7 +509,7 @@ pub fn run_audio(p: &Project, lib: &Arc<Library>, path: &Path, format: crate::ub
         bail!("Ruang disk kurang: butuh sekitar {}", human(need));
     }
     pr.stage("Menyiapkan suara");
-    for c in p.all_clips().into_iter().filter(|c| !c.muted) {
+    for c in p.all_clips().into_iter().filter(|c| !c.muted && c.enabled) {
         let Some(m) = c.media_id().and_then(|m| p.media(m)).filter(|m| m.has_audio) else { continue };
         if !Path::new(&m.path).exists() {
             bail!("File media hilang: {}", m.path);

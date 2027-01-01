@@ -120,6 +120,7 @@ pub(crate) const ACTIONS: &[Action] = &[
     Action { id: "range_start", label: "Awal blok / titik masuk (in)", default: plain(Key::I), aliases: &[] },
     Action { id: "range_end", label: "Akhir blok / titik keluar (out)", default: plain(Key::O), aliases: &[Chord::new(false, true, false, Key::B)] },
     Action { id: "marker", label: "Penanda", default: plain(Key::M), aliases: &[] },
+    Action { id: "toggle_clip", label: "Aktif/nonaktifkan klip", default: plain(Key::V), aliases: &[] },
     Action { id: "pack", label: "Magnet track utama", default: plain(Key::P), aliases: &[] },
     Action { id: "snap", label: "Snap / tempel otomatis", default: plain(Key::N), aliases: &[] },
     Action { id: "text", label: "Tambah teks", default: plain(Key::T), aliases: &[ctrl(Key::T)] },
