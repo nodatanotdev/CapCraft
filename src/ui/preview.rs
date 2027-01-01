@@ -320,6 +320,18 @@ impl App {
         let paint = ui.painter().with_clip_rect(ui.max_rect());
         paint.image(tex, rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         paint.rect_stroke(rect, 0, Stroke::new(1.0, c.line), StrokeKind::Outside);
+        if self.settings.safe_zone {
+            // Panduan TikTok/Reels: bingkai 9:16 di tengah + area aman dari tombol aplikasi.
+            let zw = (rect.height() * 9.0 / 16.0).min(rect.width());
+            let zr = Rect::from_center_size(rect.center(), vec2(zw, rect.height()));
+            paint.rect_stroke(zr, 0, Stroke::new(1.0, Color32::from_white_alpha(170)), StrokeKind::Outside);
+            let safe = Rect::from_min_max(
+                pos2(rect.left() + rect.width() * 0.04, rect.top() + rect.height() * 0.06),
+                pos2(rect.right() - rect.width() * 0.14, rect.bottom() - rect.height() * 0.22),
+            );
+            paint.rect_stroke(safe, 0, Stroke::new(1.0, Color32::from_white_alpha(100)), StrokeKind::Outside);
+            paint.text(zr.center_top() + vec2(0.0, 7.0), egui::Align2::CENTER_TOP, "Zona aman 9:16", egui::FontId::proportional(11.0), Color32::from_white_alpha(210));
+        }
         if p.clips().next().is_none() {
             let (icon, t1, t2) = if p.media.is_empty() { (ic::FILM_STRIP, "Impor video, foto, atau musik", if self.small { "Tekan + di timeline" } else { "Tarik file ke jendela ini atau tekan Ctrl+I" }) } else { if self.small { (ic::PLUS, "Tambahkan media", "Tekan tombol + di timeline") } else { (ic::ARROW_DOWN, "Tarik media ke timeline", "atau tekan tombol + pada media") } };
             let white = Color32::from_gray(225);

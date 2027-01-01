@@ -228,6 +228,11 @@ impl App {
                         self.set_proxy(!self.settings.proxy);
                     }
                 }
+                let szb = egui::Button::new(RichText::new(ic::CIRCLE_DASHED).size(17.0).color(if self.settings.safe_zone { c.accent } else { c.text })).fill(Color32::TRANSPARENT);
+                if ui.add(szb).on_hover_text("Zona aman TikTok/Reels (9:16)").clicked() {
+                    self.settings.safe_zone = !self.settings.safe_zone;
+                    self.save_settings();
+                }
             });
         });
         let play = self.player.playing();

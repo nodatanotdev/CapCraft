@@ -102,6 +102,7 @@ impl Default for Settings {
             list_view: false,
             moving_cards: true,
             proxy: true,
+            safe_zone: false,
             shortcuts: BTreeMap::new(),
         }
     }
