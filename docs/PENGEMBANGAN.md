@@ -15,7 +15,7 @@ Editor video Windows, Android, dan Linux (desktop) berbahasa Indonesia, ditulis 
 - Tes tiap tahap: `cargo test --test tahap1_editor` (juga `tahap2_ekspor`, `tahap3_agent`, `tahap4_pro`, `tahap5_lanjutan`, `tahap6_pustaka`, `tahap7_pembaruan`, `tahap8_akun_cloud`, `tahap9_wajah`, `tahap10_fitur`, `ui`).
   `python tests/pisah.py NAMA` menjalankan tiap tes di proses sendiri. Semua media uji dibuat sendiri saat tes berjalan.
 - APK: `python android/buat.py`. `--uji` membuat versi emulator x86_64 di `target/hp/uji/`, dan `python android/uji_mesin.py` menjalankan tes mesin editor di emulator itu.
-- Installer: `python installer/buat.py FOLDER_NSIS`, lalu `python installer/uji.py INSTALLER PROYEK` untuk mencoba pasang dan uninstall.
+- Installer: `python installer/buat.py FOLDER_NSIS`, lalu `python installer/uji.py INSTALLER PROYEK` untuk mencoba pasang dan uninstall. Job rilis juga menguji otomatis di CI: installer dipasang diam-diam, versi terdaftar diperiksa, aplikasi dijalankan sebentar (GUI), lalu uninstall bersih (Windows); paket `.deb` dipasang sungguhan dengan apt lalu binary terpasangnya dijalankan (Linux).
 - Pustaka: 120 efek, 118 filter, 106 transisi, 52 gaya caption, dan lebih dari 200 contoh teks. Semuanya dibuat sendiri di `src/efek.wgsl`, `src/scene.rs`, `src/look.rs`, `src/ui/cards.rs`, dan `src/ui/gaya.rs`; bukan salinan aset aplikasi lain.
 - Contoh di kartu efek, filter, transisi, dan animasi: pohon yang bergoyang, digambar dari kode (`src/ui/pohon.rs`) lalu diberi efek aslinya oleh compositor yang sama dengan pratinjau. Kartu berhenti bergerak saat video diputar, diekspor, atau direkam, dan bisa dimatikan di Pengaturan.
 - Lisensi: `LISENSI.md`, dibuat ulang dengan `python alat/lisensi.py`.

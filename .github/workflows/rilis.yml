@@ -111,6 +111,31 @@ jobs:
         run: &google |
           if [ -n "$GOOGLE_TXT" ]; then printf '%s\n' "$GOOGLE_TXT" > assets/google.txt; fi
       - run: python installer/buat.py vendor/nsis --tanpa-daftar
+      - name: Uji pasang, jalan, dan uninstall
+        shell: pwsh
+        run: |
+          $inst = "$env:LOCALAPPDATA\Programs\CapCraft"
+          $setup = "dist/CapCraft-Setup-$env:VERSI.exe"
+          $p = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer keluar dengan kode $($p.ExitCode)" }
+          if (-not (Test-Path "$inst\capcraft.exe")) { throw "capcraft.exe tidak terpasang di $inst" }
+          if (-not (Test-Path "$inst\uninstall.exe")) { throw "uninstall.exe tidak ditemukan" }
+          $v = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CapCraft').DisplayVersion
+          if ($v -ne $env:VERSI) { throw "versi terdaftar $v, seharusnya $env:VERSI" }
+          & "$inst\capcraft.exe" --version
+          & "$inst\capcraft.exe" --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "--help gagal dengan kode $LASTEXITCODE" }
+          $app = Start-Process -FilePath "$inst\capcraft.exe" -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) { throw "CapCraft keluar terlalu cepat dengan kode $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+          $u = Start-Process -FilePath "$inst\uninstall.exe" -ArgumentList '/S', "_?=$inst" -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "uninstaller keluar dengan kode $($u.ExitCode)" }
+          $sisa = @(Get-ChildItem $inst -Recurse -File -ErrorAction SilentlyContinue)
+          if ($sisa.Count -eq 1 -and $sisa[0].Name -eq 'uninstall.exe') { Remove-Item $inst -Recurse -Force }
+          if (Test-Path $inst) { throw "folder instalasi masih tersisa setelah uninstall" }
+          if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CapCraft' -ErrorAction SilentlyContinue) { throw "entri uninstall masih terdaftar" }
+          Write-Host "Uji pasang-jalan-uninstall lolos untuk $env:VERSI."
       - uses: actions/upload-artifact@v7
         with:
           name: windows
@@ -241,6 +266,22 @@ jobs:
           echo "Uji asap lolos: aplikasi tetap berjalan di layar virtual."
       - name: Paket .deb
         run: python3 alat/linux.py --versi "$VERSI" --tanpa-build
+      - name: Uji pasang .deb
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          sudo apt-get install -y ./dist/capcraft_"$VERSI"_amd64.deb
+          /usr/bin/capcraft --help >/dev/null
+          set +e
+          timeout 15 xvfb-run -a --server-args="-screen 0 1280x720x24" /usr/bin/capcraft
+          kode=$?
+          set -e
+          if [ "$kode" -ne 124 ]; then
+            echo "::error::Uji pasang gagal: CapCraft terpasang keluar dengan kode $kode sebelum timeout."
+            exit 1
+          fi
+          sudo apt-get remove -y capcraft
+          echo "Uji pasang .deb lolos."
       - uses: actions/upload-artifact@v7
         with:
           name: linux
