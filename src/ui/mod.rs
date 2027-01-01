@@ -188,6 +188,10 @@ pub struct App {
     pub(crate) player: Player,
     mixer: Arc<Mixer>,
     pub playhead: Ticks,
+    /// Arah geser cepat J/K/L: negatif mundur, positif maju, 0 berhenti.
+    pub(crate) shuttle: f32,
+    /// Buka Pengaturan lalu gulir langsung ke bagian shortcut (ikon keyboard di top bar).
+    pub(crate) scroll_shortcuts: bool,
     pub selection: Vec<u64>,
     pub(crate) range_selection: Option<(Ticks, Ticks)>,
     pub(crate) range_anchor: Option<Ticks>,
