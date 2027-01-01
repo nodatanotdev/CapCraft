@@ -12,8 +12,14 @@ pub fn dev_vendor() -> Option<PathBuf> {
 }
 
 /// Cari di folder program, lalu folder data, lalu folder pengembangan.
+/// Paket .deb memasang model AI di /usr/share/capcraft/models (folder program
+/// /usr/bin tidak untuk data), jadi di Linux folder itu ikut dicari.
 pub fn find(dir: &str, file: &str) -> Option<PathBuf> {
-    [crate::sistem::home(), Some(crate::store::data_dir()), dev_vendor()].into_iter().flatten().map(|d| d.join(dir).join(file)).find(|p| p.exists())
+    #[cfg(target_os = "linux")]
+    let share = Some(PathBuf::from("/usr/share/capcraft"));
+    #[cfg(not(target_os = "linux"))]
+    let share: Option<PathBuf> = None;
+    [crate::sistem::home(), Some(crate::store::data_dir()), dev_vendor(), share].into_iter().flatten().map(|d| d.join(dir).join(file)).find(|p| p.exists())
 }
 
 /// Program pendamping: di foldernya sendiri, atau di samping pustaka aplikasi (Android).

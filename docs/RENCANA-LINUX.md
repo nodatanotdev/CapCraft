@@ -51,6 +51,10 @@ Status: selesai — `terbit` menyertakan `.deb` ke aset GitHub Release (pertama 
 
 Status: diimplementasikan mengikuti pola Android — `pembaruan-linux.json` bertanda tangan diterbitkan job `terbit`; aplikasi Linux memeriksa daftar itu, mengunduh `.deb` baru (sha256 diperiksa), lalu membukanya dengan pemasang sistem (`xdg-open`) yang meminta kata sandi pengguna. Pemasangan tidak diam-diam karena perlu hak admin. Manifest pertama terbit pada run rilis yang memuat perubahan ini.
 
+### Fase 5 — Model AI ikut di `.deb`
+
+Status: diimplementasikan setelah pengujian pengguna di Linux Mint menemukan hapus latar gagal ("Model hapus latar tidak ditemukan"). Jawaban atas pertanyaan terbuka Fase 1 butir 5: model AI **ikut terbungkus** seperti installer Windows/APK, karena tidak ada mekanisme unduh untuk model ONNX di aplikasi (hanya whisper yang diunduh saat dipakai). `.deb` kini memuat `modnet.onnx`, `yunet.onnx`, dan `wajah.onnx` di `/usr/share/capcraft/models`; `alat/linux.py` gagal keras bila model tidak ada (kecuali `--tanpa-model` untuk uji struktur), dan langkah CI "Uji pasang .deb" memeriksa ketiga file itu terpasang.
+
 ## Risiko dan catatan
 
 - **Headless CI:** GUI egui tidak bisa dibuka langsung di runner tanpa display; smoke test memakai xvfb dan tidak mencakup interaksi manual. Verifikasi visual tetap manual di VM.

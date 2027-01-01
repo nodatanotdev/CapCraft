@@ -21,7 +21,7 @@ Unduh `capcraft_<versi>_amd64.deb` dari halaman rilis terbaru, lalu:
 sudo apt install ./capcraft_*.deb
 ```
 
-Membuat `.deb` lokal sendiri: setelah `cargo build --release`, jalankan `python alat/linux.py` (membutuhkan `dpkg-deb`). Hasilnya `dist/capcraft_<versi>_amd64.deb`.
+Membuat `.deb` lokal sendiri: setelah `cargo build --release`, jalankan `python alat/linux.py` (membutuhkan `dpkg-deb` dan folder `vendor/models` dari bahan rilis, supaya model AI ikut terbungkus). Hasilnya `dist/capcraft_<versi>_amd64.deb`. Untuk uji struktur paket saja tanpa model, tambahkan `--tanpa-model`.
 
 Lalu buka **CapCraft** dari menu aplikasi, atau jalankan `capcraft` di terminal.
 
@@ -50,7 +50,7 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 - Pengaturan shortcut bisa diganti di Pengaturan; default C untuk cut, D untuk hapus, S dan Delete/Backspace tetap alias. Shortcut CapCut yang aksinya ada juga masuk: Ctrl+B potong, Ctrl+Shift+B potong semua track, B mode pisau, A mode pilih, Ctrl+Shift+D hapus rapatkan, I/O awal/akhir blok, T teks, Ctrl+S simpan, Ctrl+=/- zoom timeline.
 - Seleksi marquee seperti Photoshop/desktop: seret cursor di timeline membentuk kotak, klip/sequence yang kena kotak terpilih dan highlight-nya menetap setelah mouse dilepas, sedangkan kotaknya hilang; blok berikutnya mengganti pilihan. D menghapus klip terpilih, Ctrl+Shift+D atau Shift+Delete menghapus dan merapatkan, Esc membatalkan, klik biasa memilih satu klip. Rentang I/O tetap ada (I awal, O akhir, Shift+B alias akhir) untuk menghapus isi rentang waktu. Alt+seret atau seret bilah nama klip untuk memindahkan klip.
 - Suara pembaca memakai `espeak-ng` bila terpasang.
-- Model whisper/subtitle dan model AI lain mengikuti mekanisme unduh upstream bila fitur itu dipakai.
+- Model AI pemisah latar (MODNet) dan deteksi wajah (YuNet + wajah) ikut di dalam paket `.deb` di `/usr/share/capcraft/models`, sama seperti installer Windows/APK. Model whisper/subtitle diunduh aplikasi saat pertama fitur subtitle dipakai.
 - Terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04; pengujian di Zorin pengguna masih berjalan.
 
 ## Kredit dan lisensi
