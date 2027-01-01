@@ -1476,7 +1476,7 @@ impl eframe::App for App {
         ui.painter().rect_filled(ui.available_rect_before_wrap(), 0, c.bg);
         egui::Panel::top("atas").exact_size(42.0).show_separator_line(false).frame(egui::Frame::new().fill(c.bg).inner_margin(if cfg!(target_os = "linux") { egui::Margin::same(0) } else { egui::Margin::symmetric(10, 4) })).show(ui, |ui| self.top_bar(ui));
         egui::Panel::bottom("bawah").resizable(true).show_separator_line(false).default_size(330.0).size_range(190.0..=600.0).frame(theme::card(&c, 0)).show(ui, |ui| self.timeline(ui));
-        egui::Panel::left("kiri").resizable(true).show_separator_line(false).default_size(452.0).size_range(330.0..=640.0).frame(theme::card(&c, 2)).show(ui, |ui| self.left_panel(ui));
+        egui::Panel::left("kiri").resizable(true).show_separator_line(false).default_size(320.0).size_range(260.0..=560.0).frame(theme::card(&c, 2)).show(ui, |ui| self.left_panel(ui));
         egui::Panel::right("kanan").resizable(true).show_separator_line(false).default_size(372.0).size_range(300.0..=480.0).frame(theme::card(&c, 10)).show(ui, |ui| self.inspector(ui));
         egui::CentralPanel::default().frame(theme::card(&c, 0)).show(ui, |ui| self.preview_panel(ui));
         self.overlays(&ctx);
