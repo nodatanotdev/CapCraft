@@ -220,6 +220,13 @@ impl App {
                     ui.label(super::theme::bold("Pemutar").size(13.0));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.menu_button(ic::LIST, |ui| {
+                            let mut sz = self.settings.safe_zone;
+                            if ui.checkbox(&mut sz, "Zona aman TikTok/Reels (9:16)").changed() {
+                                self.settings.safe_zone = sz;
+                                self.save_settings();
+                                ui.close();
+                            }
+                            ui.separator();
                             if ui.button("Simpan gambar ini…").clicked() {
                                 self.save_still();
                                 ui.close();

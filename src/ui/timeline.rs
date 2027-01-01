@@ -939,6 +939,7 @@ impl App {
                 self.tl.drag = Some(Drag { clip: cl.id, kind: Kind::Move, grab: ticks(((q.x - r.left()) / z) as f64), at: q });
             }
         }
+        let mut freeze_id: Option<u64> = None;
         resp.context_menu(|ui| {
             let mut act = |ui: &mut egui::Ui, l: &str, m: Command| {
                 if ui.button(l).clicked() {
@@ -948,6 +949,17 @@ impl App {
             };
             act(ui, "Potong di garis putar", Command::SplitClip { clip: Some(cl.id), at: secs(self.playhead) });
             act(ui, "Potong semua track (Ctrl+Shift+B)", Command::SplitClip { clip: None, at: secs(self.playhead) });
+            act(ui, if cl.enabled { "Nonaktifkan klip (V)" } else { "Aktifkan klip (V)" }, Command::SetClip { clip: cl.id, set: ClipPatch { enabled: Some(!cl.enabled), ..Default::default() } });
+            if t.kind != TrackKind::Audio {
+                act(ui, "Balik horizontal", Command::SetClip { clip: cl.id, set: ClipPatch { flip_h: Some(!cl.transform.flip_h), ..Default::default() } });
+                act(ui, "Balik vertikal", Command::SetClip { clip: cl.id, set: ClipPatch { flip_v: Some(!cl.transform.flip_v), ..Default::default() } });
+            }
+            if media.is_some_and(|m| m.kind == MediaKind::Video)
+                && ui.button("Bekukan gambar di garis putar").clicked()
+            {
+                freeze_id = Some(cl.id);
+                ui.close();
+            }
             act(ui, "Gandakan", Command::DuplicateClip { clip: cl.id });
             if media.is_some_and(|m| m.has_audio) {
                 if media.is_some_and(|m| m.kind == MediaKind::Video) {
