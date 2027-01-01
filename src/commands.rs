@@ -58,6 +58,8 @@ pub struct ClipPatch {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub muted: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub fade_in: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fade_out: Option<f64>,

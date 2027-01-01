@@ -280,6 +280,7 @@ impl App {
             v.push((ic::PENCIL_SIMPLE, "Atur klip", Do::Side(Side::Picture, 0)));
         }
         v.push((ic::SCISSORS, "Potong", Do::Split));
+        v.push((if cl.enabled { ic::EYE_SLASH } else { ic::EYE }, if cl.enabled { "Nonaktifkan" } else { "Aktifkan" }, Do::ToggleClip));
         if kind.is_some_and(|k| k != MediaKind::Image) || group {
             v.push((ic::GAUGE, "Kecepatan", Do::Side(Side::Speed, 0)));
         }
@@ -437,6 +438,10 @@ impl App {
             Do::Marker => self.toggle_marker(),
             Do::SplitAll => self.split_all(),
             Do::Split => self.split(),
+            Do::ToggleClip => {
+                let enabled = self.p.clip(id).is_some_and(|c| !c.enabled);
+                self.run(set(ClipPatch { enabled: Some(enabled), ..Default::default() }));
+            }
             Do::Left => self.trim_to_playhead(Edge::Start),
             Do::Right => self.trim_to_playhead(Edge::End),
             Do::Delete | Do::Ripple => {

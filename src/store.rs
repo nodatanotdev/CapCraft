@@ -80,6 +80,8 @@ pub struct Settings {
     pub moving_cards: bool,
     /// Pratinjau memakai salinan ringan 540p; mati = salinan lebih tajam.
     pub proxy: bool,
+    /// Tampilkan panduan zona aman 9:16 TikTok/Reels di pratinjau.
+    pub safe_zone: bool,
     /// Shortcut pilihan pengguna: id aksi -> kombinasi tombol, misalnya "Ctrl+Shift+Z".
     pub shortcuts: BTreeMap<String, String>,
 }

@@ -550,12 +550,14 @@ impl App {
         }
     }
     pub fn seek(&mut self, t: Ticks) {
+        self.shuttle = 0.0;
         self.playhead = t.clamp(0, self.p.duration());
         if self.player.playing() {
             self.player.play(self.playhead);
         }
     }
     pub fn toggle_play(&mut self) {
+        self.shuttle = 0.0;
         if self.player.playing() {
             self.player.pause();
         } else if self.p.duration() > 0 {
@@ -1647,10 +1649,6 @@ fn emblem(terang: bool) -> egui::IconData {
 
 /// Gerak keyframe di waktu ini: tetap seperti yang sudah dipilih, atau meneruskan yang sebelumnya.
 pub(crate) fn ease_at(c: &Clip, prop: Prop, at: Ticks) -> Ease {
-    let t = at - c.start;
-    c.keys.get(&prop).and_then(|k| k.iter().rev().find(|k| k.t <= t + TPS / 120).or(k.first())).map_or(Ease::Smooth, |k| k.ease)
-}
-s) -> Ease {
     let t = at - c.start;
     c.keys.get(&prop).and_then(|k| k.iter().rev().find(|k| k.t <= t + TPS / 120).or(k.first())).map_or(Ease::Smooth, |k| k.ease)
 }

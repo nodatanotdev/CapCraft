@@ -107,7 +107,7 @@ impl Mixer {
     fn group(self: &Arc<Self>, p: &Project, inner: &[Track], lib: &Arc<Library>, wait: bool) -> Result<Option<(Arc<Pcm>, String)>> {
         use sha2::Digest;
         let sub = Project { tracks: inner.to_vec(), markers: vec![], ..p.clone() };
-        let media: Vec<&Media> = sub.all_clips().into_iter().filter(|c| !c.muted).filter_map(|c| p.media(c.media_id()?)).filter(|m| m.has_audio).collect();
+        let media: Vec<&Media> = sub.all_clips().into_iter().filter(|c| !c.muted && c.enabled).filter_map(|c| p.media(c.media_id()?)).filter(|m| m.has_audio).collect();
         if media.is_empty() {
             return Ok(None);
         }
