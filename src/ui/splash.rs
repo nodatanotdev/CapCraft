@@ -82,7 +82,7 @@ impl App {
         // Kemajuan tampil mengejar langkah nyata maupun jam, mana yang
         // lebih lambat — huruf tidak pernah menyala sebelum waktunya.
         let target = (self.splash.langkah as f32 / TOTAL as f32)
-            .max((t / 1.5).min(1.0))
+            .max((t / 1.7).min(1.0))
             .min(1.0);
         let dt = ctx.input(|i| i.predicted_dt).min(0.1);
         if self.splash.disp < target {
