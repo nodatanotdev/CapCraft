@@ -1,7 +1,9 @@
 Yang baru:
-- Animasi pembuka baru: logo CapCraft muncul, lalu hurufnya menyala satu per satu selagi aplikasi dimuat.
-- Latar beranda mengikuti musim: kembang api Tahun Baru, Ramadan dengan sabit dan lentera, edisi Kemerdekaan, musim hujan, pagi, senja, dan malam berbintang — lengkap dengan hujan turun, bintang berkelip, dan cahaya melayang.
-- Teks banner beranda kini selalu terbaca jelas berkat panel kaca di belakangnya.
-- Di HP, proyek terakhir bisa digeser ke samping (sampai 8 proyek, gambar lebih besar).
-- Tampilan desktop lebih rapi di layar besar.
-- Sejumlah pembaruan library dan penguatan keamanan di balik layar.
+- Animasi pembuka kini tampil sekitar 2 detik selagi aplikasi dimuat.
+- J/K/L untuk geser cepat maju-mundur (tekan berulang makin cepat, K berhenti), dan V untuk aktif/nonaktifkan klip — klip nonaktif tidak ikut digambar, tidak berbunyi, dan tidak masuk ekspor.
+- Panduan zona aman 9:16 TikTok/Reels di pratinjau, supaya teks dan wajah tidak tertutup tombol aplikasi.
+- Di HP, cubit dua jari untuk zoom timeline, dan tombol Aktif/Nonaktif langsung di toolbar saat klip dipilih.
+- Menu klik-kanan klip di komputer kini lengkap: aktif/nonaktif, balik horizontal/vertikal, dan bekukan gambar.
+- Ikon keyboard di bar atas untuk membuka pengaturan pintasan dengan cepat.
+- Sakelar Proksi/Asli kini ada langsung di bar pemutar, tidak perlu membuka Pengaturan.
+- Panel kiri editor lebih ramping seperti editor pada umumnya.
