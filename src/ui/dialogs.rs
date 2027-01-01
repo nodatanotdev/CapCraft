@@ -521,7 +521,11 @@ impl App {
             self.update_settings(ui);
             ui.separator();
             if !self.small {
-            ui.label(bold("Pengaturan shortcut"));
+            let judul_pintasan = ui.label(bold("Pengaturan shortcut"));
+            if self.scroll_shortcuts {
+                judul_pintasan.scroll_to_rect(Some(egui::Align::Center));
+                self.scroll_shortcuts = false;
+            }
             ui.label(RichText::new("Klik tombol shortcut, lalu tekan tombol baru. Esc untuk batal.").color(c.dim).small());
             if let Some(message) = &self.shortcut_message {
                 ui.label(RichText::new(message).color(c.accent).small());

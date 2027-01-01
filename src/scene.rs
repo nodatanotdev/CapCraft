@@ -532,6 +532,9 @@ fn layers(p: &Project, tracks: &[Track], at: Ticks, lib: Option<&Arc<Library>>, 
     let mut out: Vec<Layer> = vec![];
     for t in tracks.iter().filter(|t| t.kind != TrackKind::Audio && !t.hidden) {
         for (c, tr) in active(t, at) {
+            if !c.enabled {
+                continue;
+            }
             let Some(l) = one(p, tracks, c, tr, at, lib, salt) else { continue };
             if p.background_blur > 0.0
                 && salt == 0

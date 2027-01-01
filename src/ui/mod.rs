@@ -294,6 +294,8 @@ impl App {
             player: Player::new(o.sound),
             mixer: Default::default(),
             playhead: 0,
+            shuttle: 0.0,
+            scroll_shortcuts: false,
             selection: vec![],
             range_selection: None,
             range_anchor: None,
@@ -562,6 +564,19 @@ impl App {
             }
             self.player.play(self.playhead);
         }
+    }
+    /// V: aktif/nonaktifkan klip terpilih; tanpa pilihan, klip yang dilalui garis putar.
+    pub(crate) fn toggle_clip_enabled(&mut self) {
+        let mut ids: Vec<u64> = self.selection.iter().copied().filter(|c| self.p.clip(*c).is_some()).collect();
+        if ids.is_empty() {
+            ids = self.p.clips().filter(|c| self.playhead >= c.start && self.playhead < c.end()).map(|c| c.id).collect();
+        }
+        if ids.is_empty() {
+            return;
+        }
+        let enable = ids.iter().any(|id| !self.p.clip(*id).unwrap().enabled);
+        let commands = ids.into_iter().map(|clip| Command::SetClip { clip, set: ClipPatch { enabled: Some(enable), ..Default::default() } }).collect();
+        self.run(Command::Batch { label: if enable { "Aktifkan klip".into() } else { "Nonaktifkan klip".into() }, commands, atomic: true });
     }
     pub fn split(&mut self) {
         let at = secs(self.playhead);
@@ -862,6 +877,18 @@ impl App {
             }
             ctx.request_repaint();
         }
+        if self.shuttle != 0.0 {
+            // Geser cepat J/K/L: playhead meluncur tanpa suara; berhenti sendiri di ujung.
+            self.player.pause();
+            let dt = ctx.input(|i| i.predicted_dt);
+            let dur = self.p.duration();
+            let next = self.playhead + (self.shuttle * dt * TPS as f32) as i64;
+            self.playhead = next.clamp(0, dur);
+            if (self.shuttle < 0.0 && self.playhead == 0) || (self.shuttle > 0.0 && self.playhead == dur) {
+                self.shuttle = 0.0;
+            }
+            ctx.request_repaint();
+        }
         self.pending_subtitle();
         self.pending_scenes();
         self.watch_sample(ctx);
@@ -931,6 +958,21 @@ impl App {
         }
         if action_hit(ctx, "play") {
             self.toggle_play();
+        }
+        if action_hit(ctx, "toggle_clip") {
+            self.toggle_clip_enabled();
+        }
+        if action_hit(ctx, "shuttle_back") {
+            self.player.pause();
+            self.shuttle = if self.shuttle > 0.0 { -1.0 } else { (self.shuttle - 1.0).max(-8.0) };
+        }
+        if action_hit(ctx, "shuttle_fwd") {
+            self.player.pause();
+            self.shuttle = if self.shuttle < 0.0 { 1.0 } else { (self.shuttle + 1.0).min(8.0) };
+        }
+        if action_hit(ctx, "shuttle_stop") {
+            self.shuttle = 0.0;
+            self.player.pause();
         }
         // Yang memakai Shift/Ctrl diperiksa dulu: Ctrl+B juga cocok saat Shift ditekan.
         if action_hit(ctx, "split_all") {
@@ -1141,6 +1183,10 @@ impl App {
                 let b = egui::Button::new(bold(format!("{} Ekspor", ic::EXPORT)).color(c.on_accent)).fill(c.accent);
                 if ui.add(b).on_hover_text("Ctrl+E").clicked() {
                     self.open_export();
+                }
+                if ui.button(ic::KEYBOARD).on_hover_text("Pengaturan pintasan keyboard").clicked() {
+                    self.show_settings = true;
+                    self.scroll_shortcuts = true;
                 }
                 if ui.button(ic::GEAR).on_hover_text("Pengaturan").clicked() {
                     self.show_settings = true;
@@ -1476,7 +1522,7 @@ impl eframe::App for App {
         ui.painter().rect_filled(ui.available_rect_before_wrap(), 0, c.bg);
         egui::Panel::top("atas").exact_size(42.0).show_separator_line(false).frame(egui::Frame::new().fill(c.bg).inner_margin(if cfg!(target_os = "linux") { egui::Margin::same(0) } else { egui::Margin::symmetric(10, 4) })).show(ui, |ui| self.top_bar(ui));
         egui::Panel::bottom("bawah").resizable(true).show_separator_line(false).default_size(330.0).size_range(190.0..=600.0).frame(theme::card(&c, 0)).show(ui, |ui| self.timeline(ui));
-        egui::Panel::left("kiri").resizable(true).show_separator_line(false).default_size(452.0).size_range(330.0..=640.0).frame(theme::card(&c, 2)).show(ui, |ui| self.left_panel(ui));
+        egui::Panel::left("kiri").resizable(true).show_separator_line(false).default_size(320.0).size_range(260.0..=560.0).frame(theme::card(&c, 2)).show(ui, |ui| self.left_panel(ui));
         egui::Panel::right("kanan").resizable(true).show_separator_line(false).default_size(372.0).size_range(300.0..=480.0).frame(theme::card(&c, 10)).show(ui, |ui| self.inspector(ui));
         egui::CentralPanel::default().frame(theme::card(&c, 0)).show(ui, |ui| self.preview_panel(ui));
         self.overlays(&ctx);
@@ -1601,6 +1647,10 @@ fn emblem(terang: bool) -> egui::IconData {
 
 /// Gerak keyframe di waktu ini: tetap seperti yang sudah dipilih, atau meneruskan yang sebelumnya.
 pub(crate) fn ease_at(c: &Clip, prop: Prop, at: Ticks) -> Ease {
+    let t = at - c.start;
+    c.keys.get(&prop).and_then(|k| k.iter().rev().find(|k| k.t <= t + TPS / 120).or(k.first())).map_or(Ease::Smooth, |k| k.ease)
+}
+s) -> Ease {
     let t = at - c.start;
     c.keys.get(&prop).and_then(|k| k.iter().rev().find(|k| k.t <= t + TPS / 120).or(k.first())).map_or(Ease::Smooth, |k| k.ease)
 }

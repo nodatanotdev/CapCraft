@@ -724,7 +724,7 @@ fn patch(p: &mut Project, id: u64, s: &ClipPatch) -> Result<()> {
         c.denoise_video = num(v, 0.0, 1.0, "Pengurang noise")?;
     }
     macro_rules! set { ($($f:ident),*) => { $( if let Some(v) = &s.$f { c.$f = v.clone(); } )* } }
-    set!(muted, keep_pitch, denoise_audio, lut, chroma, mask, remove_bg, follow, blend);
+    set!(muted, enabled, keep_pitch, denoise_audio, lut, chroma, mask, remove_bg, follow, blend);
     if let Some(v) = &s.timeline_color {
         c.timeline_color = v.clone().filter(|id| ["cyan","biru","ungu","pink","merah","oranye","kuning","hijau"].contains(&id.as_str()));
     }

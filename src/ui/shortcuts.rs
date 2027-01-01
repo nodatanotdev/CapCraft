@@ -109,6 +109,9 @@ const fn ctrl(key: Key) -> Chord { Chord::new(true, false, false, key) }
 
 pub(crate) const ACTIONS: &[Action] = &[
     Action { id: "play", label: "Putar / jeda", default: plain(Key::Space), aliases: &[] },
+    Action { id: "shuttle_back", label: "Geser mundur cepat (J berulang = makin cepat)", default: plain(Key::J), aliases: &[] },
+    Action { id: "shuttle_stop", label: "Berhenti geser cepat", default: plain(Key::K), aliases: &[] },
+    Action { id: "shuttle_fwd", label: "Geser maju cepat (L berulang = makin cepat)", default: plain(Key::L), aliases: &[] },
     Action { id: "split", label: "Cut / potong klip", default: plain(Key::C), aliases: &[plain(Key::S), ctrl(Key::B)] },
     Action { id: "split_all", label: "Potong semua track", default: Chord::new(true, true, false, Key::B), aliases: &[] },
     Action { id: "blade", label: "Mode pisau / blade", default: plain(Key::B), aliases: &[] },
@@ -120,6 +123,7 @@ pub(crate) const ACTIONS: &[Action] = &[
     Action { id: "range_start", label: "Awal blok / titik masuk (in)", default: plain(Key::I), aliases: &[] },
     Action { id: "range_end", label: "Akhir blok / titik keluar (out)", default: plain(Key::O), aliases: &[Chord::new(false, true, false, Key::B)] },
     Action { id: "marker", label: "Penanda", default: plain(Key::M), aliases: &[] },
+    Action { id: "toggle_clip", label: "Aktif/nonaktifkan klip", default: plain(Key::V), aliases: &[] },
     Action { id: "pack", label: "Magnet track utama", default: plain(Key::P), aliases: &[] },
     Action { id: "snap", label: "Snap / tempel otomatis", default: plain(Key::N), aliases: &[] },
     Action { id: "text", label: "Tambah teks", default: plain(Key::T), aliases: &[ctrl(Key::T)] },

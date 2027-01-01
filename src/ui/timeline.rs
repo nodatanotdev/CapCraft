@@ -150,6 +150,10 @@ impl App {
         let seen = one.as_ref().is_some_and(|(t, _)| *t != TrackKind::Audio);
         let video = seen && kind == Some(MediaKind::Video);
         let id = one.as_ref().map_or(0, |(_, c)| c.id);
+        if btn(ui, one.is_some(), if one.as_ref().is_some_and(|(_, c)| c.enabled) { ic::EYE } else { ic::EYE_SLASH }, if one.as_ref().is_some_and(|(_, c)| c.enabled) { "Nonaktifkan klip" } else { "Aktifkan klip" }, "V") {
+            let v = !one.as_ref().unwrap().1.enabled;
+            self.run(Command::SetClip { clip: id, set: ClipPatch { enabled: Some(v), ..Default::default() } });
+        }
         if btn(ui, video, ic::SNOWFLAKE, "Gambar diam", "sisipkan 3 detik di garis putar") {
             self.freeze(id);
         }
@@ -288,6 +292,13 @@ impl App {
             if dx != 0.0 {
                 self.tl.scroll = (self.tl.scroll - (dx / self.tl.zoom) as f64).max(0.0);
             }
+        }
+        // Cubit dua jari di HP untuk zoom timeline (berjangkar di tengah: garis putar).
+        if hp
+            && let Some(z) = ui.input(|i| i.multi_touch().map(|m| m.zoom_delta))
+            && (z - 1.0).abs() > 0.0005
+        {
+            self.tl.zoom = (self.tl.zoom * z).clamp(8.0, 400.0);
         }
         // Di HP garis putar diam di tengah dan jari menggeser timeline di bawahnya.
         if hp && self.tl.drag.is_none() {
@@ -975,6 +986,9 @@ impl App {
                 cmds.push(cmd);
             }
         });
+        if let Some(id) = freeze_id {
+            self.freeze(id);
+        }
         // Pegangan trim di kedua tepi
         let grip = if self.small { 16.0 } else { 7.0 };
         if !t.locked && !self.blade_mode && r.width() > 2.0 * grip && (!self.small || selected) {

@@ -44,6 +44,7 @@ enum Do {
     Copy,
     Freeze,
     Reverse,
+    ToggleClip,
     Flip,
     FlipV,
     Turn,
@@ -214,6 +215,24 @@ impl App {
                 ui.painter().text(r.center() + vec2(12.0, 6.0), Align2::CENTER_CENTER, if on { "ON" } else { "OFF" }, FontId::new(9.0, FontFamily::Name("bold".into())), if on { c.accent } else { c.dim });
                 if resp.clicked() {
                     self.toggle_pack();
+                }
+                let (r, resp) = ui.allocate_exact_size(vec2(46.0, 36.0), Sense::click());
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, self.settings.proxy, "Mode proxy"));
+                if resp.is_pointer_button_down_on() {
+                    ui.painter().rect_filled(r.shrink2(vec2(3.0, 5.0)), 8, c.raised);
+                }
+                ui.painter().text(r.center() - vec2(0.0, 6.0), Align2::CENTER_CENTER, if self.settings.proxy { "PROKSI" } else { "ASLI" }, FontId::new(10.0, FontFamily::Name("bold".into())), if self.settings.proxy { c.accent } else { c.text });
+                ui.painter().text(r.center() + vec2(0.0, 8.0), Align2::CENTER_CENTER, "pratinjau", FontId::proportional(9.0), c.dim);
+                if resp.clicked() {
+                    let idle = self.lib.jobs.lock().unwrap().iter().all(|j| j.finished.load(std::sync::atomic::Ordering::Relaxed)) && !self.export.running();
+                    if idle {
+                        self.set_proxy(!self.settings.proxy);
+                    }
+                }
+                let szb = egui::Button::new(RichText::new(ic::CIRCLE_DASHED).size(17.0).color(if self.settings.safe_zone { c.accent } else { c.text })).fill(Color32::TRANSPARENT);
+                if ui.add(szb).on_hover_text("Zona aman TikTok/Reels (9:16)").clicked() {
+                    self.settings.safe_zone = !self.settings.safe_zone;
+                    self.save_settings();
                 }
             });
         });
