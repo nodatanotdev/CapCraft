@@ -294,6 +294,8 @@ impl App {
             player: Player::new(o.sound),
             mixer: Default::default(),
             playhead: 0,
+            shuttle: 0.0,
+            scroll_shortcuts: false,
             selection: vec![],
             range_selection: None,
             range_anchor: None,
@@ -1142,6 +1144,10 @@ impl App {
                 if ui.add(b).on_hover_text("Ctrl+E").clicked() {
                     self.open_export();
                 }
+                if ui.button(ic::KEYBOARD).on_hover_text("Pengaturan pintasan keyboard").clicked() {
+                    self.show_settings = true;
+                    self.scroll_shortcuts = true;
+                }
                 if ui.button(ic::GEAR).on_hover_text("Pengaturan").clicked() {
                     self.show_settings = true;
                 }
@@ -1601,6 +1607,10 @@ fn emblem(terang: bool) -> egui::IconData {
 
 /// Gerak keyframe di waktu ini: tetap seperti yang sudah dipilih, atau meneruskan yang sebelumnya.
 pub(crate) fn ease_at(c: &Clip, prop: Prop, at: Ticks) -> Ease {
+    let t = at - c.start;
+    c.keys.get(&prop).and_then(|k| k.iter().rev().find(|k| k.t <= t + TPS / 120).or(k.first())).map_or(Ease::Smooth, |k| k.ease)
+}
+s) -> Ease {
     let t = at - c.start;
     c.keys.get(&prop).and_then(|k| k.iter().rev().find(|k| k.t <= t + TPS / 120).or(k.first())).map_or(Ease::Smooth, |k| k.ease)
 }
