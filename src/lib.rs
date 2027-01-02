@@ -9,6 +9,7 @@ pub mod derive;
 pub mod export;
 pub mod kemampuan;
 pub mod figure;
+pub mod grafis;
 pub mod llm;
 pub mod look;
 pub mod matte;

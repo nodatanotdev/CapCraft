@@ -438,7 +438,8 @@ pub fn install_on_exit(_: &Path) -> Result<()> {
 fn android_main(app: AndroidApp) {
     std::panic::set_hook(Box::new(|i| log(&format!("panik: {i}"))));
     let r = start(&app).and_then(|_| {
-        let native = eframe::NativeOptions { android_app: Some(app), ..Default::default() };
+        let mut native = eframe::NativeOptions { android_app: Some(app), ..Default::default() };
+        crate::compositor::Compositor::fit_window(&mut native);
         let o = crate::ui::Options::default();
         eframe::run_native("CapCraft", native, Box::new(|cc| Ok(Box::new(crate::ui::App::new(cc, o)?)))).map_err(|e| anyhow::anyhow!("{e}"))
     });

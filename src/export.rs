@@ -929,6 +929,9 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
                 }
                 break;
             }
+            if r.comp.hilang() {
+                bail!("GPU perangkat hilang di tengah ekspor — driver grafis berhenti. Coba lagi; bila berulang, salin log ekspornya untuk dilaporkan.");
+            }
             if tunggu.elapsed() > Duration::from_secs(30) {
                 bail!("GPU tidak mengirim gambar selama 30 detik{} — driver grafis mungkin macet. Coba lagi, atau pilih pengolah lain.", if n_sent == 0 { " pada frame pertama" } else { "" });
             }
