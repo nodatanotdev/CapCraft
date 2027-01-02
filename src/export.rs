@@ -516,7 +516,10 @@ fn baris_log(s: &Settings, w: u32, h: u32, hasil: &str, tahap: &str, detik: f64)
         o.push('"');
         for c in v.chars() {
             match c {
-                '"' => o.push_str("\""),
+                '"' => {
+                    o.push('\\');
+                    o.push('"');
+                }
                 '\\' => o.push_str("\\\\"),
                 '\n' => o.push_str("\\n"),
                 '\r' => o.push_str("\\r"),

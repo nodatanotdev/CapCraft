@@ -96,10 +96,14 @@ jobs:
           yes | "$S" --licenses > /dev/null || true
           "$S" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
       - name: Kompilasi Rust Android
-        env:
-          CC_aarch64_linux_android: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android35-clang.cmd
-          CXX_aarch64_linux_android: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android35-clang++.cmd
-        run: cargo check --locked --lib --target aarch64-linux-android --target-dir target/android-check
+        run: |
+          NDK="$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin"
+          export CC_aarch64_linux_android="$NDK/clang.exe"
+          export CXX_aarch64_linux_android="$NDK/clang++.exe"
+          export AR_aarch64_linux_android="$NDK/llvm-ar.exe"
+          export CFLAGS_aarch64_linux_android="--target=aarch64-linux-android29"
+          export CXXFLAGS_aarch64_linux_android="--target=aarch64-linux-android29"
+          cargo check --locked --lib --target aarch64-linux-android --target-dir target/android-check
       - name: Kompilasi Java
         run: |
           mkdir -p target/android-check/kelas
