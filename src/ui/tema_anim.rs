@@ -2,9 +2,9 @@
 //! ditambah elemen hidup yang digambar langsung di setiap frame mengikuti
 //! rumus gerak yang sama dengan pratinjau GIF yang disetujui pengguna
 //! (generator `preview-tema-v2/buat_tema_v2.py`, dibake oleh
-//! `buat_asset_tema.py`). Ruang desain selalu 1280x720 dan dipetakan ke
-//! bingkai tujuan dengan cara cover yang sama seperti `fill_cover`, jadi
-//! komposisi tidak pernah bergeser.
+//! `buat_asset_tema.py`). Ruang desain selalu 1280x720 (tekstur dibake 960x540 seperti GIF
+//! asalnya) dan dipetakan ke bingkai tujuan dengan cara cover yang
+//! sama seperti `fill_cover`, jadi komposisi tidak pernah bergeser.
 use super::App;
 use eframe::egui::{self, Color32, Context, Painter, Pos2, Rect, Stroke, TextureHandle, pos2, vec2};
 use std::cell::RefCell;
@@ -220,22 +220,22 @@ const FOG23: [(f32, f32, f32, f32, f32, f32, f32); 5] = [
 /// Pohon siang disalin apa adanya dari keluaran `buat_asset_tema.bake_siang`:
 /// (x, alas, tinggi) dalam piksel ruang desain 1280x720.
 const POHON_H1: [(f32, f32, f32); 9] = [
-    (867.8, 570.6, 68.3),
-    (436.8, 619.1, 87.5),
-    (75.5, 495.4, 73.2),
-    (1150.8, 562.3, 70.0),
-    (1055.2, 648.6, 73.5),
-    (473.2, 599.7, 72.5),
-    (973.4, 603.6, 83.4),
-    (1095.2, 548.0, 74.7),
-    (951.5, 614.1, 68.0),
+    (867.7, 604.4, 68.3),
+    (436.8, 673.5, 87.6),
+    (75.6, 525.3, 73.2),
+    (1150.8, 599.1, 70.0),
+    (1055.2, 702.1, 73.5),
+    (473.2, 648.1, 72.5),
+    (973.5, 642.0, 83.5),
+    (1095.2, 572.4, 74.8),
+    (951.5, 657.5, 68.0),
 ];
 const POHON_H3: [(f32, f32, f32); 5] = [
-    (102.4, 825.5, 157.1),
-    (307.2, 728.3, 134.0),
-    (998.4, 725.6, 154.1),
-    (1152.0, 701.5, 152.1),
-    (704.0, 756.9, 119.1),
+    (102.4, 884.8, 157.1),
+    (307.2, 755.5, 134.0),
+    (998.4, 765.1, 154.1),
+    (1152.0, 729.7, 152.1),
+    (704.0, 791.9, 119.1),
 ];
 
 struct Kanvas<'a> {
@@ -254,7 +254,7 @@ impl Kanvas<'_> {
     fn tex(&mut self, nama: &'static str) -> TextureHandle {
         self.app.tema_tex(self.ctx, nama)
     }
-    /// Lapisan latar penuh 1280x720.
+    /// Lapisan latar penuh (tekstur 960x540 di ruang desain 1280x720).
     fn lapisan(&mut self, nama: &'static str) {
         let tex = self.tex(nama);
         let r = Rect::from_min_size(self.o, vec2(DW * self.k, DH * self.k));
@@ -729,9 +729,9 @@ impl Kanvas<'_> {
         }
         self.matahari(sx, sy, DW * 0.040, 0xFFF3C4, 0xFFB36B, t, T, 0.04);
         for (nama, ax, ay, wpx, bx, by, amp, ph) in [
-            ("sprite_cloud_pagi3", 0.4860f32, 0.6368f32, 428.0f32, 0.22f32, 0.16f32, 0.020f32, 0.0f32),
-            ("sprite_cloud_pagi4", 0.5157, 0.6223, 351.0, 0.78, 0.11, 0.016, 2.0),
-            ("sprite_cloud_pagi5", 0.5050, 0.6242, 299.0, 0.48, 0.24, 0.024, 4.0),
+            ("sprite_cloud_pagi3", 0.4863f32, 0.6289f32, 438.7f32, 0.22f32, 0.16f32, 0.020f32, 0.0f32),
+            ("sprite_cloud_pagi4", 0.5147, 0.6133, 362.7, 0.78, 0.11, 0.016, 2.0),
+            ("sprite_cloud_pagi5", 0.5021, 0.6183, 310.7, 0.48, 0.24, 0.024, 4.0),
         ] {
             let cx = osc(DW * bx, DW * amp, 1.0, t, T, ph);
             let br = 1.0 + 0.03 * (TAU * t / T + ph).sin();
@@ -773,10 +773,10 @@ impl Kanvas<'_> {
         }
         self.matahari(cx, cy, DW * 0.045, 0xFFF3B0, 0xFFE98A, t, T, 0.04);
         for (nama, ax, ay, wpx, bx, by, amp, ph, seed) in [
-            ("sprite_cloud_siang21", 0.5090f32, 0.6371f32, 558.0f32, 0.44f32, 0.19f32, 0.022f32, 0.0f32, 21u64),
-            ("sprite_cloud_siang22", 0.4947, 0.5956, 657.0, 0.66, 0.11, 0.018, 1.7, 22),
-            ("sprite_cloud_siang23", 0.4914, 0.5926, 464.0, 0.88, 0.27, 0.026, 3.4, 23),
-            ("sprite_cloud_siang24", 0.5000, 0.6056, 366.0, 0.48, 0.30, 0.020, 5.0, 24),
+            ("sprite_cloud_siang21", 0.5093f32, 0.6308f32, 570.7f32, 0.44f32, 0.19f32, 0.022f32, 0.0f32, 21u64),
+            ("sprite_cloud_siang22", 0.4950, 0.5951, 668.0, 0.66, 0.11, 0.018, 1.7, 22),
+            ("sprite_cloud_siang23", 0.4916, 0.5872, 477.3, 0.88, 0.27, 0.026, 3.4, 23),
+            ("sprite_cloud_siang24", 0.5000, 0.5972, 376.0, 0.48, 0.30, 0.020, 5.0, 24),
         ] {
             let ccx = osc(DW * bx, DW * amp, 1.0, t, T, ph);
             let ccy = DH * by + DH * 0.004 * (TAU * t / T + ph * 2.0).sin();
@@ -807,10 +807,10 @@ impl Kanvas<'_> {
         let shore = DH * 0.885;
         self.lapisan("senja_sky");
         for (nama, ax, ay, wpx, bx, by, amp, ph) in [
-            ("sprite_cloud_senja41", 0.5008f32, 0.5892f32, 633.0f32, 0.24f32, 0.16f32, 0.012f32, 0.0f32),
-            ("sprite_cloud_senja42", 0.4993, 0.6130, 725.0, 0.72, 0.27, 0.010, 1.9),
-            ("sprite_cloud_senja43", 0.4874, 0.6445, 517.0, 0.42, 0.40, 0.014, 3.6),
-            ("sprite_cloud_senja44", 0.4991, 0.6212, 545.0, 0.85, 0.48, 0.011, 5.2),
+            ("sprite_cloud_senja41", 0.5000f32, 0.5861f32, 645.3f32, 0.24f32, 0.16f32, 0.012f32, 0.0f32),
+            ("sprite_cloud_senja42", 0.5000, 0.6095, 736.0, 0.72, 0.27, 0.010, 1.9),
+            ("sprite_cloud_senja43", 0.4874, 0.6368, 528.0, 0.42, 0.40, 0.014, 3.6),
+            ("sprite_cloud_senja44", 0.4988, 0.6157, 556.0, 0.85, 0.48, 0.011, 5.2),
         ] {
             let cx = DW * bx + DW * amp * (pt + ph).sin();
             self.awan(nama, ax, ay, cx, DH * by, wpx);
@@ -865,14 +865,14 @@ impl Kanvas<'_> {
         self.lapisan("ramadan_mosque");
         // Jendela masjid berkedip halus mengikuti flick pada generator.
         let flick = 0.93 + 0.07 * (2.0 * pt + 0.5).sin();
-        self.glow(DW * 0.30, 641.2 - DH * 0.34 * 0.30, DW * 0.40 * 0.44, DH * 0.34 * 0.30, 0xFFBE5A, 55.0 * (flick - 0.86));
-        let ground = 641.2f32;
-        self.lentera("sprite_lentera122", DW * 0.795, -12.0, DH * 0.16, 122.0, DH * 0.016 * pt.sin(), 0.90 + 0.10 * (3.0 * pt).sin());
-        self.lentera("sprite_lentera232", DW * 0.888, -12.0, DH * 0.24, 232.0, DH * 0.024 * (pt + 1.4).sin(), 0.90 + 0.10 * (3.0 * pt + 2.0).sin());
-        self.lentera("sprite_lentera96", DW * 0.968, -12.0, DH * 0.11, 96.0, DH * 0.011 * (pt + 2.8).sin(), 0.90 + 0.10 * (3.0 * pt + 4.0).sin());
-        self.lentera("sprite_lentera76", DW * 0.722, -12.0, DH * 0.09, 76.0, DH * 0.009 * (pt + 0.7).sin(), 0.90 + 0.10 * (3.0 * pt + 1.0).sin());
-        self.lentera("sprite_lentera40", DW * 0.30 - DW * 0.25, ground - DH * 0.40, DH * 0.016, 40.0, DH * 0.002 * (pt + 2.2).sin(), 0.92 + 0.08 * (3.0 * pt + 3.0).sin());
-        self.lentera("sprite_lentera40", DW * 0.30 + DW * 0.25, ground - DH * 0.40, DH * 0.016, 40.0, DH * 0.002 * (pt + 4.1).sin(), 0.92 + 0.08 * (3.0 * pt + 5.0).sin());
+        self.glow(DW * 0.30, 645.2 - DH * 0.34 * 0.30, DW * 0.40 * 0.44, DH * 0.34 * 0.30, 0xFFBE5A, 55.0 * (flick - 0.86));
+        let ground = 645.2f32;
+        self.lentera("sprite_lentera122", DW * 0.795, -12.0, DH * 0.16, 162.7, DH * 0.016 * pt.sin(), 0.90 + 0.10 * (3.0 * pt).sin());
+        self.lentera("sprite_lentera232", DW * 0.888, -12.0, DH * 0.24, 309.3, DH * 0.024 * (pt + 1.4).sin(), 0.90 + 0.10 * (3.0 * pt + 2.0).sin());
+        self.lentera("sprite_lentera96", DW * 0.968, -12.0, DH * 0.11, 128.0, DH * 0.011 * (pt + 2.8).sin(), 0.90 + 0.10 * (3.0 * pt + 4.0).sin());
+        self.lentera("sprite_lentera76", DW * 0.722, -12.0, DH * 0.09, 101.3, DH * 0.009 * (pt + 0.7).sin(), 0.90 + 0.10 * (3.0 * pt + 1.0).sin());
+        self.lentera("sprite_lentera40", DW * 0.30 - DW * 0.25, ground - DH * 0.40, DH * 0.016, 53.3, DH * 0.002 * (pt + 2.2).sin(), 0.92 + 0.08 * (3.0 * pt + 3.0).sin());
+        self.lentera("sprite_lentera40", DW * 0.30 + DW * 0.25, ground - DH * 0.40, DH * 0.016, 53.3, DH * 0.002 * (pt + 4.1).sin(), 0.92 + 0.08 * (3.0 * pt + 5.0).sin());
     }
 
     fn hut_ri(&mut self) {
@@ -880,8 +880,8 @@ impl Kanvas<'_> {
         let pt = TAU * t / T;
         self.lapisan("hutri_sky");
         for (nama, ax, ay, wpx, bx, by, amp, ph) in [
-            ("sprite_cloud_hutri61", 0.4991f32, 0.5919f32, 545.0f32, 0.25f32, 0.16f32, 0.018f32, 0.0f32),
-            ("sprite_cloud_hutri62", 0.5030, 0.5962, 497.0, 0.76, 0.22, 0.014, 2.4),
+            ("sprite_cloud_hutri61", 0.4988f32, 0.5869f32, 556.0f32, 0.25f32, 0.16f32, 0.018f32, 0.0f32),
+            ("sprite_cloud_hutri62", 0.5039, 0.5931, 508.0, 0.76, 0.22, 0.014, 2.4),
         ] {
             let cx = DW * bx + DW * amp * (pt + ph).sin();
             self.awan(nama, ax, ay, cx, DH * by, wpx);
@@ -894,9 +894,9 @@ impl Kanvas<'_> {
         self.kilap(DH * 0.71, DH * 0.762, 65, &[0xFFF0B3, 0xFFFFFF, 0xFFD9A3], 260, Some(DW * 0.60), t, T);
         self.lapisan("hutri_back");
         self.lapisan("hutri_mid");
-        let fbase = 666.0f32;
+        let fbase = 681.3f32;
         self.bendera(DW * 0.155, fbase, DH * 0.52, DW * 0.285, DH * 0.165, 3.0 * pt);
-        self.bunting((DW * 0.155 + 14.0, fbase - DH * 0.50), (DW * 0.50, DH * 0.585), DH * 0.055, DH * 0.034, 11, DH * 0.010 * (2.0 * pt).sin());
+        self.bunting((DW * 0.155 + 18.7, fbase - DH * 0.50), (DW * 0.50, DH * 0.585), DH * 0.055, DH * 0.034, 11, DH * 0.010 * (2.0 * pt).sin());
         self.bunting((DW * 0.585, DH * 0.945), (DW * 0.965, DH * 0.875), DH * 0.060, DH * 0.040, 12, DH * 0.012 * (2.0 * pt + 2.0).sin());
         self.lapisan("hutri_front");
         self.kawanan(0.19, 0.010, 5, 0x33506E, 190.0, t, T, 0.08, 14, 1.0, 14, 21);
@@ -907,10 +907,10 @@ impl Kanvas<'_> {
         let pt = TAU * t / T;
         self.lapisan("hujan_sky");
         for (nama, ax, ay, wpx, bx, by, amp, ph) in [
-            ("sprite_cloud_hujan81", 0.4861f32, 0.5948f32, 827.0f32, 0.22f32, 0.10f32, 0.010f32, 0.0f32),
-            ("sprite_cloud_hujan82", 0.5073, 0.5887, 956.0, 0.62, 0.07, 0.008, 1.6),
-            ("sprite_cloud_hujan83", 0.5000, 0.6451, 598.0, 0.92, 0.13, 0.011, 3.1),
-            ("sprite_cloud_hujan84", 0.5000, 0.6401, 720.0, 0.45, 0.20, 0.013, 4.4),
+            ("sprite_cloud_hujan81", 0.4865f32, 0.5927f32, 838.7f32, 0.22f32, 0.10f32, 0.010f32, 0.0f32),
+            ("sprite_cloud_hujan82", 0.5069, 0.5859, 968.0, 0.62, 0.07, 0.008, 1.6),
+            ("sprite_cloud_hujan83", 0.5000, 0.6376, 610.7, 0.92, 0.13, 0.011, 3.1),
+            ("sprite_cloud_hujan84", 0.4991, 0.6352, 732.0, 0.45, 0.20, 0.013, 4.4),
         ] {
             let cx = DW * bx + DW * amp * (pt + ph).sin();
             self.awan(nama, ax, ay, cx, DH * by, wpx);
