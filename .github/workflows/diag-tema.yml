@@ -50,10 +50,11 @@ jobs:
         run: |
           git config user.email "diag@capcraft.local"
           git config user.name "Diag Tema"
+          ls target/tmp/ui >> diag-log.txt 2>&1 || true
           if [ -f diag-log.txt ]; then
             head -c 200000 diag-log.txt > diag-log-head.txt
             mv diag-log-head.txt diag-log.txt
-            git add diag-log.txt
+            git add -f diag-log.txt
             git diff --cached --quiet || git commit -m "diag: log run test tema"
             git push
           fi
