@@ -1,0 +1,993 @@
+   Compiling capcraft v0.5.0 (D:\a\CapCraft\CapCraft)
+warning: variable does not need to be mutable
+    --> src\ui\mod.rs:1600:13
+     |
+1600 |     let mut viewport = egui::ViewportBuilder::default().with_title("CapCraft").with_inner_size([1360.0, 820.0]).with_min_inner_siz...
+     |         ----^^^^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src\ui\mod.rs:1606:13
+     |
+1606 |     let mut native = eframe::NativeOptions { viewport, ..Default::default() };
+     |         ----^^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: function `ukuran_ram` is never used
+  --> src\kemampuan.rs:76:4
+   |
+76 | fn ukuran_ram(bytes: u64) -> String {
+   |    ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:189:47
+    |
+189 | fn osc(base: f32, amp: f32, cyc: f32, t: f32, T: f32, ph: f32) -> f32 {
+    |                                               ^ help: convert the identifier to snake case: `t`
+    |
+    = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:277:80
+    |
+277 |     fn mist(&mut self, yc: f32, thick: f32, a: f32, col: (u8, u8, u8), t: f32, T: f32, phase: f32) {
+    |                                                                                ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:291:87
+    |
+291 |     fn matahari(&mut self, cx: f32, cy: f32, r: f32, core: u32, glowhex: u32, t: f32, T: f32, amp: f32) {
+    |                                                                                       ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:312:89
+    |
+312 | ...2, n: usize, hex: u32, a: f32, t: f32, T: f32, off: f32, seed: u64, dir: f32, flap_lo: u64, flap_hi: u64) {
+    |                                           ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:348:69
+    |
+348 |     fn kelip(&mut self, seed: u64, count: usize, maxy: f32, t: f32, T: f32) {
+    |                                                                     ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:372:33
+    |
+372 |     fn jatuh(&mut self, t: f32, T: f32) {
+    |                                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:401:34
+    |
+401 |     fn rintik(&mut self, t: f32, T: f32) {
+    |                                  ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:430:32
+    |
+430 |     fn riak(&mut self, t: f32, T: f32) {
+    |                                ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:453:120
+    |
+453 |     fn kilap(&mut self, y_top: f32, y_bot: f32, seed: u64, colors: &[u32], count: usize, centerx: Option<f32>, t: f32, T: f32) {
+    |                                                                                                                        ^ help: convert the identifier to snake case: `t`
+
+warning: variable `_T` should have a snake case name
+   --> src\ui\tema_anim.rs:478:98
+    |
+478 | ...u32], seed: u64, base_y: f32, t: f32, _T: f32, phase: f32, ring: bool, droop: f32) {
+    |                                          ^^ help: convert the identifier to snake case: `_t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:708:116
+    |
+708 |     fn kabut_lembah(&mut self, patches: &[(f32, f32, f32, f32, f32, f32, f32)], col: (u8, u8, u8), a: f32, t: f32, T: f32) {
+    |                                                                                                                    ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:716:17
+    |
+716 |         let (t, T) = (self.t, 6.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:762:17
+    |
+762 |         let (t, T) = (self.t, 6.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:804:17
+    |
+804 |         let (t, T) = (self.t, 3.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:834:17
+    |
+834 |         let (t, T) = (self.t, 4.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:845:17
+    |
+845 |         let (t, T) = (self.t, 4.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:860:17
+    |
+860 |         let (t, T) = (self.t, 3.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:879:17
+    |
+879 |         let (t, T) = (self.t, 3.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: variable `T` should have a snake case name
+   --> src\ui\tema_anim.rs:906:17
+    |
+906 |         let (t, T) = (self.t, 4.0f32);
+    |                 ^ help: convert the identifier to snake case: `t`
+
+warning: `capcraft` (lib test) generated 22 warnings (run `cargo fix --lib -p capcraft --tests` to apply 2 suggestions)
+    Finished `test` profile [optimized + debuginfo] target(s) in 15.14s
+     Running unittests src\lib.rs (target\debug\build\capcraft/05d1c737b588386b\out\capcraft-05d1c737b588386b.exe)
+
+running 14 tests
+
+thread 'export::uji::baris_log_rapi_dan_aman' (6888) panicked at src\export.rs:1009:9:
+{"waktu":1798885604,"versi":"0.5.0","ponsel":false,"codec":"h264","pengolah":"otomatis","ukuran":"1920x1080","fps":60,"kbps":12000,"hasil":"gagal: "macet"\nbaris baru","tahap":"Menggambar frame pertama","detik":12.3}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test export::uji::tahap_mengingat_waktu_mulai ... ok
+test awan::tests::nama_dan_waktu ... ok
+test kemampuan::uji::api_dipakai_bila_belum_diuji ... ok
+test kemampuan::uji::lambang_sesuai_status ... ok
+test akun::tests::pengenal_dan_sandi ... ok
+test kemampuan::uji::uji_sungguhan_menang_atas_api ... ok
+test translate::tests::jawaban_dibaca_dan_dihitung ... ok
+test export::uji::baris_log_rapi_dan_aman ... FAILED
+test ui::shortcuts::tests::defaults_and_aliases ... ok
+test ui::panels::tests::semua_kartu_punya_kategori ... ok
+test ui::shortcuts::tests::parse_round_trip_and_conflict ... ok
+test ui::drop_tests::supported_drops_filters_case_folder_and_unknown ... ok
+test update::tests::alamat_dan_versi ... ok
+48 gambar x 2: 2.20 dtk
+test ui::pohon::tests::pohon_bergoyang_dan_putarannya_menyambung ... ok
+
+failures:
+
+failures:
+    export::uji::baris_log_rapi_dan_aman
+
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.21s
+
+error: test failed, to rerun pass `--lib`
+=== UJI SELESAI ===
+ Downloading crates ...
+  Downloaded roxmltree v0.21.3
+  Downloaded jni-sys-macros v0.4.1
+  Downloaded num_enum v0.7.6
+  Downloaded jni-sys v0.3.1
+  Downloaded errno v0.3.15
+  Downloaded ndk-context v0.1.1
+  Downloaded num-derive v0.4.2
+  Downloaded thiserror v1.0.69
+  Downloaded windows-link v0.100.0
+  Downloaded jni-sys v0.4.1
+  Downloaded xattr v1.7.0
+  Downloaded android_system_properties v0.1.7
+  Downloaded simdutf8 v0.1.5
+  Downloaded wayland-sys v0.31.11
+  Downloaded num_enum_derive v0.7.6
+  Downloaded thiserror-impl v1.0.69
+  Downloaded dlib v0.5.3
+  Downloaded semver v1.0.28
+  Downloaded rustc_version v0.4.1
+  Downloaded jni-macros v0.22.5
+  Downloaded ndk v0.9.0
+  Downloaded jni v0.22.5
+  Downloaded simd_cesu8 v1.2.1
+  Downloaded android-activity v0.6.2
+  Downloaded ndk-sys v0.6.0+11769913
+  Downloaded rustix v1.1.7
+  Downloaded linux-raw-sys v0.12.1
+    Checking cfg-if v1.0.5
+   Compiling libm v0.2.16
+   Compiling libc v0.2.192
+   Compiling num-traits v0.2.19
+    Checking smallvec v1.16.7
+    Checking foldhash v0.2.0
+    Checking log v0.4.35
+    Checking bitflags v2.13.2
+    Checking bytemuck v1.25.2
+    Checking once_cell v1.21.4
+   Compiling zerocopy v0.8.66
+    Checking scopeguard v1.2.0
+   Compiling thiserror v2.0.24
+    Checking simd-adler32 v0.3.10
+    Checking equivalent v1.0.3
+   Compiling serde_core v1.0.230
+    Checking hashbrown v0.17.2
+    Checking arrayvec v0.7.9
+   Compiling serde v1.0.230
+    Checking zerofrom v0.1.8
+    Checking num-integer v0.1.47
+    Checking allocator-api2 v0.2.22
+    Checking stable_deref_trait v1.2.1
+    Checking yoke v0.8.4
+    Checking hashbrown v0.16.1
+    Checking font-types v0.12.7
+    Checking memchr v2.8.4
+    Checking adler2 v2.0.1
+   Compiling parking_lot_core v0.9.12
+   Compiling crc32fast v1.5.6
+   Compiling winnow v1.0.5
+    Checking either v1.19.0
+    Checking miniz_oxide v0.9.1
+    Checking lock_api v0.4.14
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling jni-sys-macros v0.4.1
+    Checking flate2 v1.1.11
+    Checking half v2.7.1
+    Checking parking_lot v0.12.5
+    Checking itertools v0.15.0
+    Checking num-complex v0.4.6
+   Compiling jni-sys v0.3.1
+    Checking raw-window-handle v0.6.2
+    Checking linebender_resource_handle v0.1.1
+    Checking miniz_oxide v0.8.9
+    Checking read-fonts v0.46.0
+    Checking polycool v0.4.0
+    Checking fdeflate v0.3.7
+    Checking strength_reduce v0.2.4
+    Checking transpose v0.2.3
+    Checking png v0.18.1
+   Compiling indexmap v2.15.0
+   Compiling matrixmultiply v0.3.11
+    Checking kurbo v0.13.2
+    Checking primal-check v0.3.4
+    Checking euclid v0.22.14
+    Checking android_system_properties v0.1.7
+    Checking color v0.3.3
+    Checking libloading v0.8.9
+   Compiling semver v1.0.28
+    Checking rawpointer v0.2.1
+    Checking profiling v1.0.18
+    Checking peniko v0.6.1
+   Compiling rustc_version v0.4.1
+    Checking guillotiere v0.7.0
+    Checking rustfft v6.4.1
+   Compiling toml_edit v0.25.22+spec-1.1.0
+    Checking jni-sys v0.4.1
+    Checking ndk-sys v0.6.0+11769913
+   Compiling anyhow v1.0.105
+    Checking nom v8.0.0
+    Checking parking_lot_core v0.10.0
+    Checking lock_api v0.5.0
+    Checking fearless_simd v1.4.0
+    Checking rustc-hash v1.1.0
+    Checking static_assertions v1.1.0
+    Checking anymap3 v1.1.0
+    Checking naga-types v30.0.2
+    Checking nom-language v0.1.0
+   Compiling typeid v1.0.3
+    Checking parking_lot v0.13.0
+   Compiling proc-macro-crate v3.5.0
+    Checking skrifa v0.49.0
+    Checking vello_common v0.4.0
+   Compiling jni-macros v0.22.5
+    Checking ndarray v0.17.2
+    Checking string-interner v0.20.0
+    Checking lazy_static v1.5.1
+    Checking bit-vec v0.9.1
+    Checking dyn-hash v1.0.0
+   Compiling pkg-config v0.3.34
+    Checking dyn-clone v1.0.20
+   Compiling thiserror v1.0.69
+    Checking itoa v1.0.19
+    Checking inventory v0.3.29
+    Checking maplit v1.0.2
+    Checking unicode-width v0.2.3
+   Compiling rustix v1.1.7
+    Checking downcast-rs v2.0.2
+   Compiling simdutf8 v0.1.5
+   Compiling simd_cesu8 v1.2.1
+    Checking codespan-reporting v0.13.1
+   Compiling zmij v1.0.23
+    Checking glifo v0.5.0
+   Compiling ash v0.38.0+1.3.281
+   Compiling erased-serde v0.4.12
+    Checking bit-set v0.10.0
+   Compiling unicode-general-category v1.1.0
+   Compiling ahash v0.8.17
+   Compiling naga v30.0.2
+   Compiling wayland-sys v0.31.11
+   Compiling num_enum_derive v0.7.6
+   Compiling tract-linalg v0.23.12
+    Checking rapidhash v4.5.1
+    Checking tract-data v0.23.12
+    Checking errno v0.3.15
+    Checking emath v0.38.1
+    Checking spirv v0.4.0+sdk-1.4.341.0
+   Compiling thiserror-impl v1.0.69
+   Compiling jni v0.22.5
+    Checking bit-vec v0.10.2
+    Checking unicode-ident v1.0.27
+    Checking self_cell v1.3.0
+    Checking linux-raw-sys v0.12.1
+    Checking unicode-segmentation v1.14.0
+    Checking byteorder v1.5.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling khronos-egl v6.0.0
+    Checking bit-set v0.11.1
+   Compiling filetime v0.2.30
+   Compiling serde_json v1.0.157
+    Checking ecolor v0.38.1
+    Checking metrics v0.24.6
+    Checking vello_cpu v0.4.0
+    Checking num_enum v0.7.6
+   Compiling aws-lc-sys v0.48.0
+    Checking harfrust v0.15.0
+    Checking wgpu-types v30.0.2
+    Checking dlib v0.5.3
+    Checking unicode-properties v0.1.5
+    Checking presser v0.3.1
+    Checking epaint_default_fonts v0.38.1
+    Checking nohash-hasher v0.2.0
+   Compiling crossbeam-epoch v0.9.21
+    Checking gpu-allocator v0.28.0
+    Checking epaint v0.38.1
+    Checking wgpu-naga-bridge v30.0.2
+   Compiling wgpu-hal v30.0.2
+    Checking ndk v0.9.0
+    Checking tract-core v0.23.12
+    Checking xattr v1.7.0
+   Compiling walkdir v3.1.1
+    Checking ordered-float v5.5.1
+    Checking core_maths v0.1.1
+    Checking memmap2 v0.9.12
+   Compiling android-activity v0.6.2
+    Checking renderdoc-sys v1.1.0
+    Checking same-file v1.0.6
+warning: aws-lc-sys@0.48.0: Emitting configuration: cargo:rustc-cfg=universal
+warning: aws-lc-sys@0.48.0: Building with: CC
+warning: aws-lc-sys@0.48.0: Symbol Prefix: Some("aws_lc_0_48_0")
+warning: aws-lc-sys@0.48.0: Target platform: 'aarch64-linux-android'
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\c11.c:7:10: fatal error: 'stdlib.h' file not found
+warning: aws-lc-sys@0.48.0:     7 | #include <stdlib.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: Compilation of 'c11.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-c11\\\\1620a8de582ad902-c11.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\c11.c\"" }).
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Using flag: -ffile-prefix-map=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0=
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\stdalign_check.c:10:10: fatal error: 'stdlib.h' file not found
+warning: aws-lc-sys@0.48.0:    10 | #include <stdlib.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: Compilation of 'stdalign_check.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-stdalign_check\\\\1620a8de582ad902-stdalign_check.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\stdalign_check.c\"" }).
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\builtin_swap_check.c:9:10: fatal error: 'stdlib.h' file not found
+warning: aws-lc-sys@0.48.0:     9 | #include <stdlib.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: Compilation of 'builtin_swap_check.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-builtin_swap_check\\\\1620a8de582ad902-builtin_swap_check.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\builtin_swap_check.c\"" }).
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compilation of 'neon_sha3_check.c' succeeded - Ok(["D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\out-neon_sha3_check\\1620a8de582ad902-neon_sha3_check.o"]).
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\linux_random_h.c:15:10: fatal error: 'linux/random.h' file not found
+warning: aws-lc-sys@0.48.0:    15 | #include <linux/random.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: Compilation of 'linux_random_h.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-linux_random_h\\\\1620a8de582ad902-linux_random_h.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\linux_random_h.c\"" }).
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\linux_random_h.c:15:10: fatal error: 'linux/random.h' file not found
+warning: aws-lc-sys@0.48.0:    15 | #include <linux/random.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: Compilation of 'linux_random_h.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-DDEFINE_U32\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-linux_random_h\\\\1620a8de582ad902-linux_random_h.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\linux_random_h.c\"" }).
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-base.c:33:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-gcd.h:23:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+warning: aws-lc-sys@0.48.0:    52 | #include <sys/types.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+warning: aws-lc-sys@0.48.0: ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-base.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-base.c"
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-gcd.c:22:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-gcd.h:23:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+warning: aws-lc-sys@0.48.0:    52 | #include <sys/types.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+warning: aws-lc-sys@0.48.0: ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-gcd.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-gcd.c"
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-health.c:22:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-health.h:23:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+warning: aws-lc-sys@0.48.0:    52 | #include <sys/types.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+warning: aws-lc-sys@0.48.0: ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-health.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-health.c"
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-noise.c:21:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-noise.h:23:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+warning: aws-lc-sys@0.48.0:    52 | #include <sys/types.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+warning: aws-lc-sys@0.48.0: ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-noise.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-noise.c"
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-sha3.c:21:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-sha3.h:23:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+warning: aws-lc-sys@0.48.0:    52 | #include <sys/types.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+warning: aws-lc-sys@0.48.0: ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-sha3.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-sha3.c"
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-timer.c:22:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-timer.h:23:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+warning: aws-lc-sys@0.48.0: In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+warning: aws-lc-sys@0.48.0: C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+warning: aws-lc-sys@0.48.0:    52 | #include <sys/types.h>
+warning: aws-lc-sys@0.48.0:       |          ^~~~~~~~~~~~~
+warning: aws-lc-sys@0.48.0: 1 error generated.
+warning: aws-lc-sys@0.48.0: when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+warning: aws-lc-sys@0.48.0: ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-timer.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-timer.c"
+error: failed to run custom build command for `aws-lc-sys v0.48.0`
+
+Caused by:
+  process didn't exit successfully: `D:\a\CapCraft\CapCraft\target\debug\build\aws-lc-sys/c44766d4a07d5ec4\out\build_script_main` (exit code: 101)
+  --- stdout
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_PREFIX_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_PREFIX
+  cargo:rerun-if-env-changed=AWS_LC_SYS_PREGENERATING_BINDINGS_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_PREGENERATING_BINDINGS
+  cargo:rerun-if-env-changed=AWS_LC_SYS_EXTERNAL_BINDGEN_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_EXTERNAL_BINDGEN
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_ASM_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_ASM
+  cargo:rerun-if-env-changed=AWS_LC_SYS_PREBUILT_NASM_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_PREBUILT_NASM
+  cargo:rerun-if-env-changed=AWS_LC_SYS_C_STD_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_C_STD
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CMAKE_BUILDER_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CMAKE_BUILDER
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_PREGENERATED_SRC_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_PREGENERATED_SRC
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SMALL_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SMALL
+  cargo:rerun-if-env-changed=AWS_LC_SYS_EFFECTIVE_TARGET_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_EFFECTIVE_TARGET
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_JITTER_ENTROPY_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_NO_JITTER_ENTROPY
+  cargo:rerun-if-env-changed=AWS_LC_SYS_INCLUDES_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_INCLUDES
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SANITIZER_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SANITIZER
+  cargo:rerun-if-env-changed=AWS_LC_SYS_LINK_WHOLE_ARCHIVE_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_LINK_WHOLE_ARCHIVE
+  cargo:rerun-if-env-changed=AWS_LC_SYS_STATIC_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_STATIC
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SYSTEM_DIR_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SYSTEM_DIR
+  cargo:rerun-if-env-changed=AWS_LC_SYS_USE_SYSTEM_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_USE_SYSTEM
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SYSTEM_BINDINGS_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SYSTEM_BINDINGS
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SYSTEM_SKIP_VERSION_CHECK_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_SYSTEM_SKIP_VERSION_CHECK
+  cargo:warning=Emitting configuration: cargo:rustc-cfg=universal
+  cargo:rustc-cfg=universal
+  cargo:rerun-if-env-changed=OPENSSL_DIR_aarch64_linux_android
+  cargo:rerun-if-env-changed=OPENSSL_DIR
+  cargo:rerun-if-env-changed=OPENSSL_INCLUDE_DIR_aarch64_linux_android
+  cargo:rerun-if-env-changed=OPENSSL_INCLUDE_DIR
+  cargo:rerun-if-env-changed=OPENSSL_LIB_DIR_aarch64_linux_android
+  cargo:rerun-if-env-changed=OPENSSL_LIB_DIR
+  cargo:rerun-if-env-changed=CARGO_FEATURE_SSL
+  cargo:warning=Building with: CC
+  cargo:warning=Symbol Prefix: Some("aws_lc_0_48_0")
+  cargo:rerun-if-env-changed=CARGO_FEATURE_SSL
+  cargo:warning=Target platform: 'aarch64-linux-android'
+  cargo:root=D:\a\CapCraft\CapCraft\target\aarch64-linux-android\debug\build\aws-lc-sys/424212b809ac0db3\out
+  cargo:rerun-if-env-changed=CC_aarch64-linux-android
+  cargo:rerun-if-env-changed=CC_aarch64_linux_android
+  cargo:rerun-if-env-changed=TARGET_CC
+  cargo:rerun-if-env-changed=CC
+  cargo:rerun-if-env-changed=CXX_aarch64-linux-android
+  cargo:rerun-if-env-changed=CXX_aarch64_linux_android
+  cargo:rerun-if-env-changed=TARGET_CXX
+  cargo:rerun-if-env-changed=CXX
+  cargo:rerun-if-env-changed=CFLAGS_aarch64-linux-android
+  cargo:rerun-if-env-changed=CFLAGS_aarch64_linux_android
+  cargo:rerun-if-env-changed=TARGET_CFLAGS
+  cargo:rerun-if-env-changed=CFLAGS
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64-linux-android
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64_linux_android
+  cargo:rerun-if-env-changed=TARGET_CPPFLAGS
+  cargo:rerun-if-env-changed=CPPFLAGS
+  cargo:rerun-if-env-changed=AWS_LC_SYS_TARGET_CC_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CC_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_TARGET_CC
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CC
+  cargo:rerun-if-env-changed=AWS_LC_SYS_TARGET_CXX_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CXX_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_TARGET_CXX
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CXX
+  cargo:rerun-if-env-changed=AWS_LC_SYS_TARGET_CFLAGS_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CFLAGS_aarch64_linux_android
+  cargo:rerun-if-env-changed=AWS_LC_SYS_TARGET_CFLAGS
+  cargo:rerun-if-env-changed=AWS_LC_SYS_CFLAGS
+  cargo:rerun-if-env-changed=CC_aarch64-linux-android
+  CC_aarch64-linux-android = None
+  cargo:rerun-if-env-changed=CC_aarch64_linux_android
+  CC_aarch64_linux_android = None
+  cargo:rerun-if-env-changed=TARGET_CC
+  TARGET_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=CCC_OVERRIDE_OPTIONS
+  cargo:rerun-if-env-changed=CLANG_NO_DEFAULT_CONFIG
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=TARGET_CPPFLAGS
+  TARGET_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64_linux_android
+  CPPFLAGS_aarch64_linux_android = None
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64-linux-android
+  CPPFLAGS_aarch64-linux-android = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=TARGET_CFLAGS
+  TARGET_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_aarch64_linux_android
+  CFLAGS_aarch64_linux_android = None
+  cargo:rerun-if-env-changed=CFLAGS_aarch64-linux-android
+  CFLAGS_aarch64-linux-android = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\c11.c:7:10: fatal error: 'stdlib.h' file not found
+  cargo:warning=    7 | #include <stdlib.h>
+  cargo:warning=      |          ^~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=Compilation of 'c11.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-c11\\\\1620a8de582ad902-c11.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\c11.c\"" }).
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=Using flag: -ffile-prefix-map=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0=
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\stdalign_check.c:10:10: fatal error: 'stdlib.h' file not found
+  cargo:warning=   10 | #include <stdlib.h>
+  cargo:warning=      |          ^~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=Compilation of 'stdalign_check.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-stdalign_check\\\\1620a8de582ad902-stdalign_check.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\stdalign_check.c\"" }).
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\builtin_swap_check.c:9:10: fatal error: 'stdlib.h' file not found
+  cargo:warning=    9 | #include <stdlib.h>
+  cargo:warning=      |          ^~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=Compilation of 'builtin_swap_check.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-builtin_swap_check\\\\1620a8de582ad902-builtin_swap_check.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\builtin_swap_check.c\"" }).
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=Compilation of 'neon_sha3_check.c' succeeded - Ok(["D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\out-neon_sha3_check\\1620a8de582ad902-neon_sha3_check.o"]).
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\linux_random_h.c:15:10: fatal error: 'linux/random.h' file not found
+  cargo:warning=   15 | #include <linux/random.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=Compilation of 'linux_random_h.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-linux_random_h\\\\1620a8de582ad902-linux_random_h.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\linux_random_h.c\"" }).
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\tests\compiler_features_tests\linux_random_h.c:15:10: fatal error: 'linux/random.h' file not found
+  cargo:warning=   15 | #include <linux/random.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=Compilation of 'linux_random_h.c' failed - Err(Error { kind: ToolExecError, message: "command did not execute successfully (status code exit code: 1): \"clang.exe\" \"--target=aarch64-linux-android\" \"-O3\" \"-DANDROID\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"-Werror\" \"-Wall\" \"-Wextra\" \"-DDEFINE_U32\" \"-Wno-unused-parameter\" \"-o\" \"D:\\\\a\\\\CapCraft\\\\CapCraft\\\\target\\\\aarch64-linux-android\\\\debug\\\\build\\\\aws-lc-sys/424212b809ac0db3\\\\out\\\\out-linux_random_h\\\\1620a8de582ad902-linux_random_h.o\" \"-c\" \"C:\\\\Users\\\\RUNNER~1\\\\CARGO~1\\\\registry\\\\src\\\\INDEXC~1.IO-\\\\AWS-LC~2.0\\\\aws-lc\\\\tests\\\\compiler_features_tests\\\\linux_random_h.c\"" }).
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:rerun-if-env-changed=CC_aarch64-linux-android
+  CC_aarch64-linux-android = None
+  cargo:rerun-if-env-changed=CC_aarch64_linux_android
+  CC_aarch64_linux_android = None
+  cargo:rerun-if-env-changed=TARGET_CC
+  TARGET_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=CCC_OVERRIDE_OPTIONS
+  cargo:rerun-if-env-changed=CLANG_NO_DEFAULT_CONFIG
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=TARGET_CPPFLAGS
+  TARGET_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64_linux_android
+  CPPFLAGS_aarch64_linux_android = None
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64-linux-android
+  CPPFLAGS_aarch64-linux-android = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=TARGET_CFLAGS
+  TARGET_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_aarch64_linux_android
+  CFLAGS_aarch64_linux_android = None
+  cargo:rerun-if-env-changed=CFLAGS_aarch64-linux-android
+  CFLAGS_aarch64-linux-android = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  CC_aarch64-linux-android = None
+  CC_aarch64_linux_android = None
+  TARGET_CC = None
+  CC = None
+  cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "aarch64-linux-android-clang": program not found (see https://docs.rs/cc/latest/cc/#compile-time-requirements for help)
+  CRATE_CC_NO_DEFAULTS = None
+  CPPFLAGS = None
+  TARGET_CPPFLAGS = None
+  CPPFLAGS_aarch64_linux_android = None
+  CPPFLAGS_aarch64-linux-android = None
+  CFLAGS = None
+  TARGET_CFLAGS = None
+  CFLAGS_aarch64_linux_android = None
+  CFLAGS_aarch64-linux-android = None
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-base.c:33:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-gcd.h:23:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+  cargo:warning=   52 | #include <sys/types.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+  cargo:warning=ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-base.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-base.c"
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-gcd.c:22:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-gcd.h:23:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+  cargo:warning=   52 | #include <sys/types.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+  cargo:warning=ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-gcd.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-gcd.c"
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-health.c:22:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-health.h:23:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+  cargo:warning=   52 | #include <sys/types.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+  cargo:warning=ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-health.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-health.c"
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-noise.c:21:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-noise.h:23:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+  cargo:warning=   52 | #include <sys/types.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+  cargo:warning=ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-noise.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-noise.c"
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-sha3.c:21:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-sha3.h:23:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+  cargo:warning=   52 | #include <sys/types.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+  cargo:warning=ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-sha3.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-sha3.c"
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-timer.c:22:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-timer.h:23:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party/jitterentropy/jitterentropy-library/src\jitterentropy-internal.h:45:
+  cargo:warning=In file included from C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy.h:168:
+  cargo:warning=C:\Users\RUNNER~1\CARGO~1\registry\src\INDEXC~1.IO-\AWS-LC~2.0\aws-lc\third_party\jitterentropy\jitterentropy-library\jitterentropy-base-user.h:52:10: fatal error: 'sys/types.h' file not found
+  cargo:warning=   52 | #include <sys/types.h>
+  cargo:warning=      |          ^~~~~~~~~~~~~
+  cargo:warning=1 error generated.
+  cargo:warning=when cross-compiling for aarch64-linux-android, check that the target C library headers are available and that the compiler's sysroot and include paths point to them; selecting a target does not supply its headers
+  cargo:warning=ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-timer.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-timer.c"
+
+  --- stderr
+
+  thread 'main' (6784) panicked at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\aws-lc-sys-0.48.0\builder\cc_builder.rs:727:37:
+  Failed to compile jitterentropy: ToolExecError: command did not execute successfully (status code exit code: 1): "clang.exe" "--target=aarch64-linux-android" "-O3" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\s2n-bignum\\s2n-bignum-imported\\include" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library" "-I" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party\\jitterentropy\\jitterentropy-library\\src" "-Wall" "-Wextra" "-fwrapv" "--param" "ssp-buffer-size=4" "-fvisibility=hidden" "-Wcast-align" "-Wmissing-field-initializers" "-Wshadow" "-Wswitch-enum" "-Wextra" "-Wall" "-pedantic" "-O0" "-fwrapv" "-Wconversion" "-ffile-prefix-map=C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0=" "-fsanitize-undefined-strip-path-components=-1" "-includeC:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\generated-include\\openssl\\boringssl_prefix_symbols.h" "-DBORINGSSL_IMPLEMENTATION=1" "-DBORINGSSL_PREFIX=aws_lc_0_48_0" "-DAWSLC=1" "-o" "D:\\a\\CapCraft\\CapCraft\\target\\aarch64-linux-android\\debug\\build\\aws-lc-sys/424212b809ac0db3\\out\\86f1d1d64c2ac63a-jitterentropy-timer.o" "-c" "C:\\Users\\RUNNER~1\\CARGO~1\\registry\\src\\INDEXC~1.IO-\\AWS-LC~2.0\\aws-lc\\third_party/jitterentropy/jitterentropy-library/src/jitterentropy-timer.c"
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...
+=== CEK ANDROID SELESAI ===
