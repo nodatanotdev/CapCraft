@@ -43,17 +43,25 @@ jobs:
           mkdir -p target
           curl -fsSL --proto '=https' -o target/cancut-bahan.zip "https://github.com/thumanggors/cancut/releases/download/bahan-8e8eebb0d7/cancut-bahan.zip"
           python alat/bahan.py buka target/cancut-bahan.zip
+      - name: Potret tema beranimasi per jam
+        continue-on-error: true
+        timeout-minutes: 20
+        run: cargo test --locked --test ui tema_semua_dipotret -- --exact --nocapture
       - name: Potret beranda dan timeline
         continue-on-error: true
+        timeout-minutes: 20
         run: cargo test --locked --test ui klik_impor_susun_potong_undo_tema -- --exact --nocapture
       - name: Potret semua panel dan pengaturan
         continue-on-error: true
+        timeout-minutes: 20
         run: cargo test --locked --test ui semua_panel_dan_pengaturan -- --exact --nocapture
       - name: Potret tata letak HP
         continue-on-error: true
+        timeout-minutes: 20
         run: cargo test --locked --test ui tata_letak_hp -- --exact --nocapture
       - name: Potret akun dan cloud
         continue-on-error: true
+        timeout-minutes: 20
         run: cargo test --locked --test ui akun_google_dan_cloud -- --exact --nocapture
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
