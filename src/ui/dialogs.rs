@@ -344,7 +344,7 @@ impl App {
                         let suffix_alt = |awalan: &str| alt.as_ref().map_or(String::new(), |a| format!(" {awalan} {a}."));
                         let (teks, warna): (Option<String>, _) = match n.status {
                             crate::kemampuan::Status::DidukungApi => (Some("Kombinasi ini dilaporkan didukung perangkat, tetapi belum teruji di sini. Uji singkat akan dijalankan sebelum ekspor mulai.".to_string()), c.dim),
-                            crate::kemampuan::Status::Berisiko => (n.pesan.clone(), egui::Color32::from_rgb(0xD9903A)),
+                            crate::kemampuan::Status::Berisiko => (n.pesan.clone(), egui::Color32::from_rgb(0xD9, 0x90, 0x3A)),
                             crate::kemampuan::Status::GagalUji => (Some(format!("{}{}", n.pesan.clone().unwrap_or_default(), suffix_alt("Alternatif terverifikasi:"))), c.danger),
                             crate::kemampuan::Status::TidakDidukung => (Some(format!("{}{}", n.pesan.clone().unwrap_or_default(), suffix_alt("Alternatif:"))), c.danger),
                             crate::kemampuan::Status::TidakDiketahui if crate::sistem::PONSEL => (Some("Kemampuan pengolah ini belum terbaca di perangkat ini. Uji singkat akan dijalankan sebelum ekspor mulai.".to_string()), c.dim),
