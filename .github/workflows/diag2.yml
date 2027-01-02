@@ -1,0 +1,76 @@
+# SEMENTARA: tangkap galat Linux/Android ke branch untuk didiagnosis, lalu hapus.
+name: Diag platform
+on:
+  push:
+    branches: [arena/1ced13a0-capcraft]
+    paths:
+      - ".github/workflows/diag2.yml"
+      - "src/**"
+      - "android/**"
+permissions:
+  contents: write
+env:
+  RUSTUP_TOOLCHAIN: 1.101.0
+defaults:
+  run:
+    shell: bash
+jobs:
+  diag-linux:
+    name: Diag Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Dependensi sistem
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libasound2-dev libgl1-mesa-dev libegl1-mesa-dev \
+            libssl-dev cmake
+      - name: Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Kompilasi dan uji
+        continue-on-error: true
+        run: |
+          { cargo check --locked --lib; echo "=== CEK LINUX SELESAI ==="; cargo test --locked --lib -- --nocapture; echo "=== UJI LINUX SELESAI ==="; } > diag-linux.txt 2>&1 || true
+      - name: Simpan diag ke branch
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f diag-linux.txt
+          git commit -m "Diag linux (sementara)" || exit 0
+          git push
+  diag-android:
+    name: Diag Android
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Rust dan SDK
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup target add aarch64-linux-android
+          S="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
+          yes | "$S" --licenses > /dev/null || true
+          "$S" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+      - name: Kompilasi Rust Android
+        continue-on-error: true
+        run: |
+          NDK="$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin"
+          export CC_aarch64_linux_android="$NDK/clang.exe"
+          export CXX_aarch64_linux_android="$NDK/clang++.exe"
+          export AR_aarch64_linux_android="$NDK/llvm-ar.exe"
+          export CFLAGS_aarch64_linux_android="--target=aarch64-linux-android29"
+          export CXXFLAGS_aarch64_linux_android="--target=aarch64-linux-android29"
+          { cargo check --locked --lib --target aarch64-linux-android; echo "=== CEK ANDROID SELESAI ==="; } > diag-android.txt 2>&1 || true
+      - name: Simpan diag ke branch
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f diag-android.txt
+          git commit -m "Diag android (sementara)" || exit 0
+          git push
