@@ -93,7 +93,6 @@ fn key(h: &mut H, m: Modifiers, k: Key) {
     h.run_steps(3);
 }
 fn project_with(h: &mut H, files: &[PathBuf]) {
-    eprintln!("DIAG project_with mulai");
     // Splash pembuka digerakkan waktu nyata; tunggu sampai beranda
     // benar-benar tergambar agar tidak bergantung pada kecepatan frame.
     until(h, "beranda tampil", |h| h.query_by_label("Buat proyek").is_some() || h.query_by_label("Video baru").is_some());
@@ -103,12 +102,9 @@ fn project_with(h: &mut H, files: &[PathBuf]) {
         h.state_mut().import(vec![f.clone()]);
         until(h, "impor", |h| h.state().p.media.len() == i + 1);
     }
-    eprintln!("DIAG project_with impor beres");
     let lib = h.state().lib.clone();
     let p = h.state().p.clone();
-    eprintln!("DIAG project_with wait mulai");
     wait(&lib, &p);
-    eprintln!("DIAG project_with wait beres");
     for m in p.media.iter().filter(|m| m.kind == MediaKind::Video) {
         lib.wait_proxy(&lib.asset(m), &Default::default()).unwrap();
     }
@@ -124,16 +120,13 @@ fn starts(h: &H) -> Vec<(f64, f64)> {
 fn klik_impor_susun_potong_undo_tema() {
     let d = fresh("alur");
     let mut h = start(&d);
-    eprintln!("DIAG sebelum shot 01");
     shot(&mut h, "01-awal");
-    eprintln!("DIAG sesudah shot 01");
     let v = sync_clip(640, 360, 30, 6);
     let img = dir("media").join("uji-gambar.png");
     ff(&["-f", "lavfi", "-i", "testsrc2=s=600x800:d=1", "-frames:v", "1"], &img);
     let snd = dir("media").join("uji-nada.wav");
     ff(&["-f", "lavfi", "-i", "sine=f=330:d=8", "-af", "tremolo=f=2:d=0.8"], &snd);
     project_with(&mut h, &[v.clone(), img, snd]);
-    eprintln!("DIAG sesudah project_with");
     let n = v.file_name().unwrap().to_string_lossy().into_owned();
     click(&mut h, &format!("Tambahkan {n}"));
     assert_eq!(starts(&h), [(0.0, 6.0)]);

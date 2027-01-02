@@ -100,7 +100,6 @@ fn bytes(nama: &str) -> &'static [u8] {
 }
 
 fn muat(ctx: &Context, nama: &str, data: &[u8]) -> TextureHandle {
-    eprintln!("DIAG muat {nama} {}B", data.len());
     let ci = image::load_from_memory(data)
         .ok()
         .map(|i| {
@@ -938,14 +937,6 @@ impl App {
     /// bingkai `r` dengan crop-tengah yang sama seperti `fill_cover`.
     /// `t` adalah detik sejak aplikasi berjalan (`input.time`).
     pub(crate) fn gambar_tema(&mut self, ctx: &Context, p: &Painter, r: Rect, tema: &str, t: f64) {
-        {
-            use std::sync::atomic::{AtomicUsize, Ordering};
-            static N: AtomicUsize = AtomicUsize::new(0);
-            let n = N.fetch_add(1, Ordering::Relaxed);
-            if n < 5 || n % 500 == 0 {
-                eprintln!("DIAG gambar#{n} tema={tema} t={t:.2} k={:.3}", (r.width() / DW).max(r.height() / DH));
-            }
-        }
         if r.width() <= 0.0 || r.height() <= 0.0 {
             return;
         }
