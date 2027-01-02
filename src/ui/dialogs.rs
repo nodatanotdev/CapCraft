@@ -450,7 +450,7 @@ impl App {
             super::theme::reveal(ui);
             ui.horizontal(|ui| {
                 ui.label("Tema");
-                for (id, l) in [("dark", "Gelap"), ("light", "Terang"), ("system", if crate::sistem::PONSEL { "Ikuti HP" } else if cfg!(target_os = "linux") { "Ikuti sistem" } else { "Ikuti Windows" })] {
+                for (id, l) in [("dark", "Gelap"), ("light", "Terang"), ("system", if crate::sistem::PONSEL { "Ikuti HP" } else if cfg!(target_os = "linux") { "Ikuti sistem" } else { "Ikuti Windows" }), ("auto", "Otomatis (jam)")] {
                     if ui.selectable_label(self.settings.theme == id, l).clicked() {
                         self.set_theme(ctx, id);
                     }

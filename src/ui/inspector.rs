@@ -126,7 +126,7 @@ impl App {
             Side::Picture if text.is_none() => &["Dasar", "Potong latar", "Masker", "Retouch", "Tubuh"],
             Side::Audio if group => &["Dasar"],
             Side::Audio => &["Dasar", "Pengubah suara", "Musik"],
-            Side::Color => &["Dasar", "HSL", "Kurva", "Roda warna"],
+            Side::Color => &["Dasar", "HSL", "Kurva", "Roda warna", "Scopes"],
             Side::Anim => &["Masuk", "Keluar", "Berulang"],
             _ => &[],
         };
@@ -161,7 +161,8 @@ impl App {
                 (Side::Color, 0) => self.color(ui, &cl, media.is_some()),
                 (Side::Color, 1) => self.hsl(ui, &cl),
                 (Side::Color, 2) => self.curves(ui, &cl, c),
-                (Side::Color, _) => self.wheels(ui, &cl, c),
+                (Side::Color, 3) => self.wheels(ui, &cl, c),
+                (Side::Color, _) => self.scopes(ui, c),
                 (Side::Effects, _) => self.effects(ui, &cl),
             }
         });
@@ -1265,7 +1266,7 @@ impl App {
         let d = ((ui.available_width() - 20.0) / 3.0).floor();
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
-            for (i, l) in ["Gelap", "Sedang", "Terang"].into_iter().enumerate() {
+            for (i, l) in ["Gelap · Lift", "Sedang · Gamma", "Terang · Gain"].into_iter().enumerate() {
                 ui.vertical(|ui| {
                     ui.set_width(d);
                     ui.vertical_centered(|ui| ui.label(RichText::new(l).small()));
@@ -1310,7 +1311,7 @@ impl App {
             }
         });
         ui.label(RichText::new("Kecerahan tiap area").color(c.dim));
-        for (i, l) in ["Area gelap", "Area sedang", "Area terang"].into_iter().enumerate() {
+        for (i, l) in ["Gelap (Lift)", "Sedang (Gamma)", "Terang (Gain)"].into_iter().enumerate() {
             let mut v = g.wheels[i][2];
             let (ch, end) = row(ui, l, &mut v, -1.0..=1.0, Unit::Percent);
             if ch {
@@ -1322,10 +1323,150 @@ impl App {
                 self.seal();
             }
         }
+        // Roda Offset: geseran yang sama untuk semua area sekaligus.
+        ui.label(RichText::new("Offset (semua area)").color(c.dim));
+        ui.vertical_centered(|ui| {
+            let (r, resp) = ui.allocate_exact_size(vec2(d, d), Sense::click_and_drag());
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Roda Offset"));
+            let (o, k) = (r.center(), d / 2.0 - 2.0);
+            let mut m = egui::Mesh::default();
+            m.colored_vertex(o, Color32::from_gray(150));
+            for s in 0..=48 {
+                let a = s as f32 / 48.0 * std::f32::consts::TAU;
+                let rgb = crate::look::wheel(a.cos(), a.sin()).map(|v| ((0.5 + v * 0.55).clamp(0.0, 1.0) * 255.0) as u8);
+                m.colored_vertex(o + vec2(a.cos(), -a.sin()) * k, Color32::from_rgb(rgb[0], rgb[1], rgb[2]));
+                if s > 0 {
+                    m.add_triangle(0, s, s + 1);
+                }
+            }
+            ui.painter().add(egui::Shape::mesh(m));
+            ui.painter().circle_stroke(o, k, Stroke::new(1.5, c.line));
+            let w = g.offset;
+            ui.painter().circle(o + vec2(w[0], -w[1]) * k, 5.0, Color32::WHITE, Stroke::new(1.5, Color32::BLACK));
+            if resp.double_clicked() {
+                let mut n = g.clone();
+                n.offset = [0.0, 0.0, w[2]];
+                self.set_grade(cl.id, n, "roda-offset");
+                self.seal();
+            } else if resp.dragged()
+                && let Some(q) = resp.interact_pointer_pos()
+            {
+                let mut v = (q - o) / k;
+                if v.length() > 1.0 {
+                    v = v.normalized();
+                }
+                let mut n = g.clone();
+                n.offset = [v.x, -v.y, w[2]];
+                self.set_grade(cl.id, n, "roda-offset");
+            }
+            if resp.drag_stopped() {
+                self.seal();
+            }
+        });
+        {
+            let mut v = g.offset[2];
+            let (ch, end) = row(ui, "Terang offset", &mut v, -1.0..=1.0, Unit::Percent);
+            if ch {
+                let mut n = g.clone();
+                n.offset[2] = v;
+                self.set_grade(cl.id, n, "roda-offset-terang");
+            }
+            if end {
+                self.seal();
+            }
+        }
         note(ui, "Tarik titik ke arah warna. Klik dua kali untuk mengembalikannya ke tengah.");
         if ui.button("Atur ulang roda warna").clicked() {
-            self.set_grade(cl.id, Grade { wheels: Default::default(), ..g }, "roda-ulang");
+            self.set_grade(cl.id, Grade { wheels: Default::default(), offset: Default::default(), ..g }, "roda-ulang");
             self.seal();
+        }
+    }
+
+    /// Scopes warna dari gambar pratinjau kecil (dihitung di `Preview::draw`).
+    fn scopes(&mut self, ui: &mut egui::Ui, c: Palette) {
+        let mut on = self.settings.scopes;
+        if ui.checkbox(&mut on, "Scopes warna dari pratinjau").changed() {
+            self.settings.scopes = on;
+            self.save_settings();
+        }
+        let Some(sc) = self.preview.as_ref().and_then(|p| p.scopes.clone()) else {
+            ui.label(RichText::new("Scopes dihitung dari gambar pratinjau…").color(c.dim));
+            return;
+        };
+        let p = ui.painter().clone();
+        let w = (ui.available_width() - 8.0).max(120.0);
+        // Histogram RGB.
+        ui.label(RichText::new("Histogram RGB").color(c.dim).small());
+        let (rect, _) = ui.allocate_exact_size(vec2(w, 92.0), Sense::hover());
+        p.rect_filled(rect, 4, c.panel);
+        let maxh = sc.hist.iter().flatten().max().copied().unwrap_or(1).max(1) as f32;
+        for (ch, col) in [(0usize, Color32::from_rgb(230, 70, 60)), (1, Color32::from_rgb(80, 205, 110)), (2, Color32::from_rgb(80, 140, 255))] {
+            for (bin, n) in sc.hist[ch].iter().enumerate() {
+                if *n == 0 {
+                    continue;
+                }
+                let x = rect.left() + bin as f32 / 255.0 * rect.width();
+                let y = rect.bottom() - (*n as f32 / maxh) * (rect.height() - 4.0);
+                p.line_segment([pos2(x, rect.bottom()), pos2(x, y)], Stroke::new(1.0, Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 130)));
+            }
+        }
+        // Waveform luma.
+        ui.label(RichText::new("Waveform (luma)").color(c.dim).small());
+        let (rect, _) = ui.allocate_exact_size(vec2(w, 104.0), Sense::hover());
+        p.rect_filled(rect, 4, c.panel);
+        let (cw, chh) = (rect.width() / crate::look::SCOPE_W as f32, rect.height() / crate::look::SCOPE_H as f32);
+        for (i, n) in sc.wave.iter().enumerate() {
+            if *n == 0 {
+                continue;
+            }
+            let a = (36.0 + 190.0 * (*n as f32 / sc.max as f32).sqrt()).min(255.0) as u8;
+            let x = rect.left() + (i % crate::look::SCOPE_W) as f32 * cw;
+            let y = rect.top() + (i / crate::look::SCOPE_W) as f32 * chh;
+            p.rect_filled(egui::Rect::from_min_size(pos2(x, y), vec2(cw.max(1.0), chh.max(1.0))), 0, Color32::from_white_alpha(a));
+        }
+        // Vectorscope.
+        ui.label(RichText::new("Vectorscope").color(c.dim).small());
+        let side = w.min(150.0);
+        let (rect, _) = ui.allocate_exact_size(vec2(w, side), Sense::hover());
+        let ctr = rect.center();
+        let rad = side / 2.0 - 4.0;
+        p.circle_filled(ctr, rad, c.panel);
+        for f in [0.25f32, 0.5, 0.75, 1.0] {
+            p.circle_stroke(ctr, rad * f, Stroke::new(1.0, c.line));
+        }
+        p.line_segment([pos2(ctr.x - rad, ctr.y), pos2(ctr.x + rad, ctr.y)], Stroke::new(1.0, c.line));
+        p.line_segment([pos2(ctr.x, ctr.y - rad), pos2(ctr.x, ctr.y + rad)], Stroke::new(1.0, c.line));
+        let cell = (2.0 * rad) / crate::look::SCOPE_W as f32;
+        for (i, n) in sc.vectors.iter().enumerate() {
+            if *n == 0 {
+                continue;
+            }
+            let gx = (i % crate::look::SCOPE_W) as f32;
+            let gy = (i / crate::look::SCOPE_W) as f32;
+            let q = ctr + vec2((gx - crate::look::SCOPE_W as f32 / 2.0 + 0.5) * cell, (gy - crate::look::SCOPE_H as f32 / 2.0 + 0.5) * cell);
+            if q.distance(ctr) > rad {
+                continue;
+            }
+            let a = (30.0 + 200.0 * (*n as f32 / sc.max as f32).sqrt()).min(255.0) as u8;
+            p.rect_filled(egui::Rect::from_center_size(q, vec2(cell.max(1.0), cell.max(1.0))), 0, Color32::from_white_alpha(a));
+        }
+        // Parade RGB.
+        ui.label(RichText::new("Parade RGB").color(c.dim).small());
+        let (rect, _) = ui.allocate_exact_size(vec2(w, 96.0), Sense::hover());
+        p.rect_filled(rect, 4, c.panel);
+        let pw = rect.width() / 3.0;
+        let (cw, chh) = (pw / crate::look::PARADE_W as f32, rect.height() / crate::look::SCOPE_H as f32);
+        for (ch, col) in [(0usize, Color32::from_rgb(230, 70, 60)), (1, Color32::from_rgb(80, 205, 110)), (2, Color32::from_rgb(80, 140, 255))] {
+            let ox = rect.left() + ch as f32 * pw;
+            for (i, n) in sc.parade[ch].iter().enumerate() {
+                if *n == 0 {
+                    continue;
+                }
+                let a = (30.0 + 210.0 * (*n as f32 / sc.max as f32).sqrt()).min(255.0) as u8;
+                let x = ox + (i % crate::look::PARADE_W) as f32 * cw;
+                let y = rect.top() + (i / crate::look::PARADE_W) as f32 * chh;
+                p.rect_filled(egui::Rect::from_min_size(pos2(x, y), vec2(cw.max(1.0), chh.max(1.0))), 0, Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), a));
+            }
         }
     }
 

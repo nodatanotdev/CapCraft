@@ -121,6 +121,18 @@ pub fn apply_accent(ctx: &egui::Context, id: &str) {
 }
 
 pub fn apply(ctx: &egui::Context, name: &str) {
+    if name == "auto" {
+        // Terang di siang hari, gelap di malam; hanya diterapkan ulang
+        // bila fase harinya berganti (dicek tiap frame dari `ui()`).
+        let want = if super::awal::fase_hari() == "malam" { "dark" } else { "light" };
+        let key = egui::Id::unique("tema-jam");
+        if ctx.data(|d| d.get_temp::<String>(key)).as_deref() == Some(want) {
+            return;
+        }
+        ctx.data_mut(|d| d.insert_temp(key, want.to_string()));
+        apply(ctx, want);
+        return;
+    }
     #[cfg(target_os = "android")]
     crate::sistem::light_bars(name == "light");
     ctx.set_theme(match name {

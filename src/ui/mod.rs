@@ -1495,6 +1495,9 @@ impl eframe::App for App {
         let mut inside = ui.new_child(egui::UiBuilder::new().max_rect(ctx.content_rect()));
         let ui = if sistem::PONSEL { &mut inside } else { ui };
         self.tick(&ctx);
+        if self.settings.theme == "auto" {
+            theme::apply(ui.ctx(), "auto");
+        }
         let c = pal(&ctx);
         #[cfg(target_os = "linux")]
         if !self.full && (!self.in_project || self.small) {
@@ -1513,7 +1516,8 @@ impl eframe::App for App {
             return;
         }
         #[cfg(target_os = "android")]
-        self.bars(self.settings.theme != "light");
+        let terang = self.settings.theme == "light" || (self.settings.theme == "auto" && awal::fase_hari() != "malam");
+        self.bars(!terang);
         self.keys(&ctx);
         if self.full {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(c.stage)).show(ui, |ui| self.preview_panel(ui));

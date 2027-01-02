@@ -90,6 +90,7 @@ fn blend(p: &[(f32, f32, u32)], u: f32, v: f32) -> [f32; 3] {
 }
 /// Tanggal & jam WIB (UTC+7 tetap) dari jam sistem: (hari, tahun, bulan, tanggal, jam).
 /// Tanpa tzdata; tema latar hanya soal suasana, bukan ketepatan jadwal.
+#[allow(dead_code)] // cadangan untuk platform tanpa localtime_r/GetLocalTime
 fn waktu_wib() -> (i64, i64, u32, u32, u32) {
     let ts = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -112,6 +113,95 @@ fn waktu_wib() -> (i64, i64, u32, u32, u32) {
         y += 1;
     }
     (days, y, m as u32, d as u32, jam)
+}
+
+/// Hari sejak 1970-01-01 dari tanggal sipil (algoritma Hinnant, kebalikan `waktu_wib`).
+fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = ((m + 9) % 12) as i64;
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+
+/// Waktu lokal perangkat: (hari, tahun, bulan, tanggal, jam). OS yang
+/// menentukan zona waktu lewat `localtime_r` (Unix/Android) atau
+/// `GetLocalTime` (Windows), tanpa pustaka tanggal tambahan.
+fn waktu_lokal() -> (i64, i64, u32, u32, u32) {
+    #[cfg(windows)]
+    {
+        #[allow(dead_code)]
+        #[repr(C)]
+        struct Systemtime {
+            year: u16,
+            month: u16,
+            day_of_week: u16,
+            day: u16,
+            hour: u16,
+            minute: u16,
+            second: u16,
+            milliseconds: u16,
+        }
+        unsafe extern "system" {
+            fn GetLocalTime(t: *mut Systemtime);
+        }
+        let mut st = Systemtime { year: 0, month: 0, day_of_week: 0, day: 0, hour: 0, minute: 0, second: 0, milliseconds: 0 };
+        unsafe {
+            GetLocalTime(&mut st);
+        }
+        let y = st.year as i64;
+        (days_from_civil(y, st.month as u32, st.day as u32), y, st.month as u32, st.day as u32, st.hour as u32)
+    }
+    #[cfg(unix)]
+    {
+        #[allow(dead_code)]
+        #[repr(C)]
+        struct Tm {
+            tm_sec: i32,
+            tm_min: i32,
+            tm_hour: i32,
+            tm_mday: i32,
+            tm_mon: i32,
+            tm_year: i32,
+            tm_wday: i32,
+            tm_yday: i32,
+            tm_isdst: i32,
+            tm_gmtoff: i64,
+            tm_zone: *const u8,
+        }
+        unsafe extern "C" {
+            fn time(t: *mut i64) -> i64;
+            fn localtime_r(timep: *const i64, result: *mut Tm) -> *mut Tm;
+        }
+        let mut now: i64 = 0;
+        let mut tm = Tm { tm_sec: 0, tm_min: 0, tm_hour: 0, tm_mday: 0, tm_mon: 0, tm_year: 0, tm_wday: 0, tm_yday: 0, tm_isdst: 0, tm_gmtoff: 0, tm_zone: std::ptr::null() };
+        unsafe {
+            time(&mut now);
+            localtime_r(&now, &mut tm);
+        }
+        let y = tm.tm_year as i64 + 1900;
+        (days_from_civil(y, (tm.tm_mon + 1) as u32, tm.tm_mday as u32), y, (tm.tm_mon + 1) as u32, tm.tm_mday as u32, tm.tm_hour as u32)
+    }
+    #[cfg(not(any(windows, unix)))]
+    {
+        waktu_wib()
+    }
+}
+
+/// Fase hari dari jam lokal perangkat: pagi, siang, senja, atau malam.
+pub(crate) fn fase_hari() -> &'static str {
+    let jam = waktu_lokal().4;
+    if jam >= 19 || jam < 5 {
+        "malam"
+    } else if jam < 11 {
+        "pagi"
+    } else if jam < 15 {
+        "siang"
+    } else {
+        "senja"
+    }
 }
 
 /// Awal bulan Hijriah (tabel aritmetika) sebagai nomor hari Julian.
@@ -142,7 +232,7 @@ fn hijri(days: i64) -> (i64, u32, u32) {
 /// menggantikan fase hari, melainkan digambar sebagai rintik di atasnya
 /// (lihat `musim_hujan` dan `partikel`).
 pub(crate) fn pilih_tema() -> &'static str {
-    let (days, _y, bl, tg, jam) = waktu_wib();
+    let (days, _y, bl, tg, _jam) = waktu_lokal();
     let (_hy, hm, hd) = hijri(days);
     if (bl == 12 && tg >= 24) || (bl == 1 && tg <= 2) {
         "kembang"
@@ -150,21 +240,15 @@ pub(crate) fn pilih_tema() -> &'static str {
         "ramadan"
     } else if bl == 8 && (16..=18).contains(&tg) {
         "merdeka"
-    } else if jam >= 19 || jam < 5 {
-        "malam"
-    } else if jam < 11 {
-        "pagi"
-    } else if jam < 15 {
-        "siang"
     } else {
-        "senja"
+        fase_hari()
     }
 }
 
 /// Bulan-bulan musim hujan (Nov-Mar, WIB): rintik digambar di atas tema
 /// fase hari, bukan menggantikannya.
 pub(crate) fn musim_hujan() -> bool {
-    matches!(waktu_wib().2, 11 | 12 | 1 | 2 | 3)
+    matches!(waktu_lokal().2, 11 | 12 | 1 | 2 | 3)
 }
 
 /// Malam berbintang: langit berbintang, dua lapis bukit, dan pohon pinus.
