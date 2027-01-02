@@ -252,6 +252,8 @@ pub struct Grade {
     pub curves: [Vec<[f32; 2]>; 4],
     /// Bayangan, tengah, terang: arah warna x, y dan terang (-1..1).
     pub wheels: [[f32; 3]; 3],
+    /// Offset: arah warna x, y dan terang untuk semua area sekaligus (-1..1).
+    pub offset: [f32; 3],
 }
 pub const HUES: [&str; 8] = ["Merah", "Jingga", "Kuning", "Hijau", "Toska", "Biru", "Ungu", "Magenta"];
 impl Grade {
@@ -261,7 +263,7 @@ impl Grade {
     pub fn sanitized(&self) -> Grade {
         let k = |v: f32| if v.is_finite() { v.clamp(-1.0, 1.0) } else { 0.0 };
         let mut g = self.clone();
-        g.hsl.iter_mut().flatten().chain(g.wheels.iter_mut().flatten()).for_each(|v| *v = k(*v));
+        g.hsl.iter_mut().flatten().chain(g.wheels.iter_mut().flatten()).chain(g.offset.iter_mut()).for_each(|v| *v = k(*v));
         for c in &mut g.curves {
             c.retain(|p| p[0].is_finite() && p[1].is_finite());
             c.iter_mut().flatten().for_each(|v| *v = v.clamp(0.0, 1.0));

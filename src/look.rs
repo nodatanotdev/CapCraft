@@ -275,6 +275,13 @@ fn grade(g: &Grade, c: Rgb) -> Rgb {
         }
         c = clamp(c);
     }
+    if g.offset != [0.0; 3] {
+        let o = wheel(g.offset[0], g.offset[1]);
+        for i in 0..3 {
+            c[i] += o[i] * 0.30 + g.offset[2] * 0.25;
+        }
+        c = clamp(c);
+    }
     if g.curves.iter().any(|c| !c.is_empty()) {
         for i in 0..3 {
             c[i] = curve(&g.curves[i + 1], curve(&g.curves[0], c[i]));
@@ -410,6 +417,59 @@ fn quantile(c: &[f32], q: f32) -> f32 {
 }
 
 /// Koreksi satu klik: terang, kontras, dan keseimbangan warna dari satu gambar.
+/// Statistik scopes dari satu frame RGBA (lebar-baris rapat, tanpa padding).
+pub struct Scopes {
+    /// Histogram RGB per saluran, 256 bin.
+    pub hist: [[u32; 256]; 3],
+    /// Waveform luma: `SCOPE_W`x`SCOPE_H`, baris 0 = paling terang.
+    pub wave: Vec<u32>,
+    /// Parade RGB: `PARADE_W`x`SCOPE_H` per saluran.
+    pub parade: [Vec<u32>; 3],
+    /// Vectorscope: `SCOPE_W`x`SCOPE_H` di sekitar titik pusat.
+    pub vectors: Vec<u32>,
+    /// Hitungan sel terbanyak di antara ketiga peta untuk normalisasi alpha.
+    pub max: u32,
+}
+pub const SCOPE_W: usize = 96;
+pub const SCOPE_H: usize = 96;
+pub const PARADE_W: usize = 48;
+
+pub fn scopes(data: &[u8], w: u32, h: u32) -> Scopes {
+    let mut s = Scopes { hist: [[0; 256]; 3], wave: vec![0; SCOPE_W * SCOPE_H], parade: [vec![0; PARADE_W * SCOPE_H], vec![0; PARADE_W * SCOPE_H], vec![0; PARADE_W * SCOPE_H]], vectors: vec![0; SCOPE_W * SCOPE_H], max: 1 };
+    if w == 0 || h == 0 {
+        return s;
+    }
+    let total = w as usize * h as usize;
+    let step = (total / 24_000).max(1);
+    let at = |idx: usize, mx: usize, v: usize, grid: &mut [u32]| {
+        let col = (idx % w as usize * mx / w as usize).min(mx - 1);
+        let row = (SCOPE_H - 1) - (v * (SCOPE_H - 1) / 255).min(SCOPE_H - 1);
+        let i = row * mx + col;
+        grid[i] += 1;
+    };
+    for (n, px) in data.chunks_exact(4).enumerate().step_by(step) {
+        if px[3] < 8 {
+            continue;
+        }
+        let (r, g, b) = (px[0] as u32, px[1] as u32, px[2] as u32);
+        s.hist[0][r as usize] += 1;
+        s.hist[1][g as usize] += 1;
+        s.hist[2][b as usize] += 1;
+        let y = (0.2126 * r as f32 + 0.7152 * g as f32 + 0.0722 * b as f32) as u32;
+        at(n, SCOPE_W, y as usize, &mut s.wave);
+        for (ch, v) in [r, g, b].iter().enumerate() {
+            at(n, PARADE_W, *v as usize, &mut s.parade[ch]);
+        }
+        let u = (b as i32 - y as i32).clamp(-128, 127);
+        let v = (r as i32 - y as i32).clamp(-128, 127);
+        let gx = (SCOPE_W as i32 / 2 + u * (SCOPE_W as i32 / 2) / 128).clamp(0, SCOPE_W as i32 - 1) as usize;
+        let gy = (SCOPE_H as i32 / 2 - v * (SCOPE_H as i32 / 2) / 128).clamp(0, SCOPE_H as i32 - 1) as usize;
+        s.vectors[gy * SCOPE_W + gx] += 1;
+    }
+    s.max = s.wave.iter().chain(s.parade[0].iter()).chain(s.parade[1].iter()).chain(s.parade[2].iter()).chain(s.vectors.iter()).copied().max().unwrap_or(1).max(1);
+    s
+}
+
 pub fn auto_color(f: &Frame) -> ColorAdj {
     let c = spread(f);
     let q = |i: usize, k: f32| quantile(&c[i], k);

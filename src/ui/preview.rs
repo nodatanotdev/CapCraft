@@ -27,6 +27,13 @@ pub struct Preview {
     pub(crate) beat: Beat,
     /// Isi gambar pratinjau terakhir yang sudah lengkap, dan kapan digambar.
     last: Option<(Arc<Project>, Ticks, u32, u32, f64)>,
+    /// Statistik scopes terakhir dari gambar pratinjau kecil.
+    pub(crate) scopes: Option<Arc<crate::look::Scopes>>,
+    scope_tex: Option<wgpu::Texture>,
+    scope_at: i64,
+    scope_when: std::time::Instant,
+    /// Bila true, `draw` juga menghitung scopes (diatur dari panel pratinjau).
+    pub(crate) scope_want: bool,
 }
 /// Ketukan animasi kartu: semua kartu yang terlihat digambar ulang sekali tiap ketukan.
 #[derive(Default)]
@@ -68,7 +75,7 @@ impl Preview {
         let mut comp = Compositor::new(rs.device.clone(), rs.queue.clone());
         comp.warm();
         super::pohon::trees();
-        Preview { comp, rs: rs.clone(), text: TextRenderer::new(), looks: Default::default(), rupa: Default::default(), target: None, boxes: vec![], drag: None, cards: HashMap::new(), beat: Default::default(), last: None }
+        Preview { comp, rs: rs.clone(), text: TextRenderer::new(), looks: Default::default(), rupa: Default::default(), target: None, boxes: vec![], drag: None, cards: HashMap::new(), beat: Default::default(), last: None, scopes: None, scope_tex: None, scope_at: i64::MIN, scope_when: std::time::Instant::now(), scope_want: false }
     }
     pub(crate) fn ready(&self) -> bool {
         self.comp.ready() && super::pohon::trees().is_some()
@@ -165,6 +172,21 @@ impl Preview {
         }
         let t = self.target.as_ref().unwrap();
         self.comp.render(&items, p.background, &t.0);
+        if self.scope_want {
+            let now = std::time::Instant::now();
+            if at != self.scope_at || now.duration_since(self.scope_when) > std::time::Duration::from_millis(300) {
+                if self.scope_tex.is_none() {
+                    self.scope_tex = Some(self.comp.target(160, 90));
+                }
+                let st = self.scope_tex.as_ref().unwrap();
+                self.comp.render_small(&items, p.background, st);
+                if let Ok(px) = self.comp.read(st) {
+                    self.scopes = Some(Arc::new(crate::look::scopes(&px, 160, 90)));
+                }
+                self.scope_at = at;
+                self.scope_when = now;
+            }
+        }
         (t.2, waiting || self.comp.pending)
     }
     fn item(&mut self, l: Layer, lib: &Arc<Library>, w: u32, h: u32, playing: bool, waiting: &mut bool) -> Option<Item> {
@@ -223,6 +245,12 @@ impl App {
                             let mut sz = self.settings.safe_zone;
                             if ui.checkbox(&mut sz, "Zona aman TikTok/Reels (9:16)").changed() {
                                 self.settings.safe_zone = sz;
+                                self.save_settings();
+                                ui.close();
+                            }
+                            let mut sc = self.settings.scopes;
+                            if ui.checkbox(&mut sc, "Scopes warna (histogram/waveform)").changed() {
+                                self.settings.scopes = sc;
                                 self.save_settings();
                                 ui.close();
                             }
@@ -310,9 +338,10 @@ impl App {
             ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "Pratinjau butuh GPU", egui::FontId::proportional(14.0), c.dim);
             return;
         };
+        pv.scope_want = self.settings.scopes;
         // Selama tidak ada yang berubah, gambar yang sama dipakai lagi sebentar: panel kartu meminta layar digambar terus.
         let now = ui.input(|i| i.time);
-        let same = pv.last.as_ref().filter(|l| !playing && Arc::ptr_eq(&l.0, &p) && (l.1, l.2, l.3) == (at, w, h) && (0.0..0.5).contains(&(now - l.4))).map(|l| l.4);
+        let same = pv.last.as_ref().filter(|l| !playing && Arc::ptr_eq(&l.0, &p) && (l.1, l.2, l.3) == (at, w, h) && (0.0..0.5).contains(&(now - l.4)) && !(self.settings.scopes && pv.scopes.is_none())).map(|l| l.4);
         let (tex, waiting) = match (same, &pv.target) {
             (Some(t), Some(target)) => {
                 ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64((t + 0.5 - now).max(0.01)));

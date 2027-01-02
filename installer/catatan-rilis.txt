@@ -1,3 +1,5 @@
 Yang baru:
-- Latar layar pembuka dan beranda kini mengikuti jam: pagi, siang, sore (senja), dan malam. Di musim hujan, rintik digambar di atas fase hari itu, tidak lagi menggantikan langit siang.
-- Zoom timeline kini bisa dicubit dua jari di Windows dan Linux (layar sentuh), sama seperti di HP. Ctrl+roda mouse tetap untuk zoom di posisi kursor, dan tombol +/− kini menunjukkan caranya.
+- Latar pembuka & beranda kini memakai jam lokal perangkat: pagi, siang, sore, malam; di musim hujan rintik digambar di atasnya.
+- Tema aplikasi kini bisa Otomatis (jam): terang di siang hari, gelap di malam hari.
+- Scopes warna di panel Penyesuaian › Scopes (histogram, waveform, vectorscope, parade) dari gambar pratinjau, plus roda Offset untuk koreksi warna lanjutan.
+- Bar tab kiri (Media, Audio, Teks, ...) kini bisa digulir dengan roda mouse vertikal di Windows/Linux.

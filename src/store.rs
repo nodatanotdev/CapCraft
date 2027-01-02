@@ -82,6 +82,8 @@ pub struct Settings {
     pub proxy: bool,
     /// Tampilkan panduan zona aman 9:16 TikTok/Reels di pratinjau.
     pub safe_zone: bool,
+    /// Hitung scopes warna (histogram/waveform/vectorscope/parade) dari pratinjau.
+    pub scopes: bool,
     /// Shortcut pilihan pengguna: id aksi -> kombinasi tombol, misalnya "Ctrl+Shift+Z".
     pub shortcuts: BTreeMap<String, String>,
 }
@@ -105,6 +107,7 @@ impl Default for Settings {
             moving_cards: true,
             proxy: true,
             safe_zone: false,
+            scopes: false,
             shortcuts: BTreeMap::new(),
         }
     }

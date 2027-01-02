@@ -70,6 +70,11 @@ impl App {
         let f = FontId::proportional(11.0);
         let text: Vec<f32> = TABS.iter().map(|t| ui.painter().layout_no_wrap(t.2.into(), f.clone(), c.text).size().x).collect();
         let pad = ((ui.available_width() - 12.0 - text.iter().sum::<f32>()) / TABS.len() as f32).clamp(6.0, 26.0);
+        // Roda mouse vertikal ikut menggeser strip ini: ScrollArea
+        // horizontal hanya merespons delta-x secara bawaan, jadi gaya
+        // hanya-satu-arah diaktifkan khusus untuk area ini saja.
+        let gaya_lama = ui.style().always_scroll_the_only_direction;
+        ui.style_mut().always_scroll_the_only_direction = true;
         egui::ScrollArea::horizontal().id_salt("tab-kiri").auto_shrink([false, true]).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 0.0;
@@ -92,6 +97,7 @@ impl App {
                 }
             });
         });
+        ui.style_mut().always_scroll_the_only_direction = gaya_lama;
         let y = ui.cursor().top();
         ui.painter().hline(ui.max_rect().expand(2.0).x_range(), y, Stroke::new(1.0, c.line));
         }
@@ -134,6 +140,8 @@ impl App {
         if self.small {
             // Layar sempit: kategori berderet ke samping.
             egui::Panel::top("kategori-hp").exact_size(42.0).show_separator_line(false).frame(egui::Frame::new().inner_margin(egui::Margin::symmetric(4, 3))).show(ui, |ui| {
+                let gaya_lama = ui.style().always_scroll_the_only_direction;
+                ui.style_mut().always_scroll_the_only_direction = true;
                 egui::ScrollArea::horizontal().id_salt(("kategori", self.tab)).auto_shrink([false, true]).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 4.0;
@@ -146,6 +154,7 @@ impl App {
                         }
                     });
                 });
+                ui.style_mut().always_scroll_the_only_direction = gaya_lama;
             });
             self.sub.insert(self.tab, cur);
             return cur;
