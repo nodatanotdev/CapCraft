@@ -49,11 +49,13 @@ pub struct ExportUi {
     captions: Option<&'static str>,
     /// Encoder yang tersedia; diisi dari latar karena perlu dicoba dulu.
     found: Arc<Mutex<Option<[Vec<Engine>; 2]>>>,
+    /// Hasil uji kombinasi di perangkat ("menguji" saat berjalan).
+    dites: Arc<std::sync::Mutex<Option<String>>>,
     run: Option<Running>,
 }
 impl Default for ExportUi {
     fn default() -> Self {
-        ExportUi { open: false, short: 1080, fps: 30, codec: Codec::H264, engine: None, kbps: 12000, custom: false, path: PathBuf::new(), mov: false, video: true, sound: None, sound_kbps: 256, captions: None, found: Default::default(), run: None }
+        ExportUi { open: false, short: 1080, fps: 30, codec: Codec::H264, engine: None, kbps: 12000, custom: false, path: PathBuf::new(), mov: false, video: true, sound: None, sound_kbps: 256, captions: None, found: Default::default(), dites: Default::default(), run: None }
     }
 }
 impl ExportUi {
@@ -157,9 +159,19 @@ impl App {
                 let res = r.result.lock().unwrap().clone();
                 let Some(o) = res else {
                     let k = r.progress.fraction();
-                    ui.label(r.progress.stage.lock().unwrap().clone());
-                    ui.add(egui::ProgressBar::new(k).text(format!("{:.0}%", k * 100.0)));
+                    let (tahap, lama) = r.progress.tahap();
                     let (d, t, e) = (r.progress.done.load(Relaxed), r.progress.total.load(Relaxed), r.started.elapsed().as_secs_f64());
+                    // Sebelum frame pertama terkirim, persen memang 0 — tampilkan tahap
+                    // beserta lamanya supaya terlihat tahap mana yang sedang berjalan.
+                    if d == 0 && lama.as_secs() >= 1 {
+                        ui.label(format!("{tahap} · {} detik", lama.as_secs()));
+                    } else {
+                        ui.label(tahap);
+                    }
+                    ui.add(egui::ProgressBar::new(k).text(format!("{:.0}%", k * 100.0)));
+                    if d == 0 && lama.as_secs() > 45 {
+                        ui.label(RichText::new(format!("Tahap ini belum menghasilkan gambar selama {} detik. Ekspor mungkin macet di driver atau encoder perangkat ini. Salin log ekspor untuk dilaporkan, atau batalkan lalu coba pengolah lain.", lama.as_secs())).color(c.danger));
+                    }
                     if d > 10 && x.video {
                         let left = e / d as f64 * (t - d.min(t)) as f64;
                         ui.label(RichText::new(format!("{d} dari {t} frame · sisa sekitar {}", if left < 90.0 { format!("{left:.0} detik") } else { format!("{:.0} menit", left / 60.0) })).color(c.dim));
@@ -170,6 +182,9 @@ impl App {
                         }
                         if ui.button("Sembunyikan").on_hover_text("Ekspor tetap berjalan").clicked() {
                             close = true;
+                        }
+                        if ui.button("Salin log ekspor").on_hover_text("Isi log ekspor terakhir, untuk dilaporkan ke pengembang").clicked() {
+                            ui.ctx().copy_text(crate::export::log_terakhir());
                         }
                     });
                     ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
@@ -213,6 +228,9 @@ impl App {
                     if o.error.is_some() && ui.button("Atur lagi").clicked() {
                         x.run = None;
                     }
+                    if ui.button("Salin log ekspor").on_hover_text("Isi log ekspor terakhir, untuk dilaporkan ke pengembang").clicked() {
+                        ui.ctx().copy_text(crate::export::log_terakhir());
+                    }
                     if ui.button("Tutup").clicked() {
                         close = true;
                     }
@@ -229,12 +247,27 @@ impl App {
                 super::theme::reveal(ui);
                 ui.checkbox(&mut x.video, bold("Ekspor video"));
                 if x.video {
+                    // Pengolah yang dipakai menilai kemampuan: pilihan pengguna, atau yang pertama tersedia.
+                    let eng_evaluasi = x.engine.or_else(|| x.found.lock().unwrap().as_ref().and_then(|f| f[(x.codec == Codec::Hevc) as usize].first().copied())).unwrap_or(if crate::sistem::PONSEL { Engine::MediaCodec } else { Engine::Cpu });
                     egui::Grid::new("atur-ekspor").num_columns(2).spacing([16.0, 10.0]).show(ui, |ui| {
                         ui.label("Resolusi");
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             for (s, l) in SIZES {
-                                ui.selectable_value(&mut x.short, s, l);
+                                let (bw, bh) = canvas(&self.p, s);
+                                let n = crate::kemampuan::nilai(eng_evaluasi, x.codec, x.fps, bw, bh);
+                                let label = format!("{l}{}", n.lambang());
+                                if n.terhalang() {
+                                    let r = ui.add_enabled(false, egui::Button::new(label));
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_disabled_hover_text(pesan.clone());
+                                    }
+                                } else {
+                                    let r = ui.selectable_value(&mut x.short, s, label);
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_hover_text(pesan.clone());
+                                    }
+                                }
                             }
                         });
                         ui.end_row();
@@ -244,8 +277,21 @@ impl App {
                         ui.end_row();
                         ui.label("FPS");
                         ui.horizontal(|ui| {
+                            let (cw, ch) = canvas(&self.p, x.short);
                             for f in FPS {
-                                ui.selectable_value(&mut x.fps, f, f.to_string());
+                                let n = crate::kemampuan::nilai(eng_evaluasi, x.codec, f, cw, ch);
+                                let label = format!("{f}{}", n.lambang());
+                                if n.terhalang() {
+                                    let r = ui.add_enabled(false, egui::Button::new(label));
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_disabled_hover_text(pesan.clone());
+                                    }
+                                } else {
+                                    let r = ui.selectable_value(&mut x.fps, f, label);
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_hover_text(pesan.clone());
+                                    }
+                                }
                             }
                         });
                         ui.end_row();
@@ -290,6 +336,46 @@ impl App {
                         });
                         ui.end_row();
                     });
+                    // Peringatan kemampuan perangkat untuk pilihan sekarang, dan uji manual.
+                    {
+                        let (cw, ch) = canvas(&self.p, x.short);
+                        let n = crate::kemampuan::nilai(eng_evaluasi, x.codec, x.fps, cw, ch);
+                        let alt = crate::kemampuan::alternatif(eng_evaluasi, x.codec, &|s| canvas(&self.p, s));
+                        let suffix_alt = |awalan: &str| alt.as_ref().map_or(String::new(), |a| format!(" {awalan} {a}."));
+                        let (teks, warna): (Option<String>, _) = match n.status {
+                            crate::kemampuan::Status::DidukungApi => (Some("Kombinasi ini dilaporkan didukung perangkat, tetapi belum teruji di sini. Uji singkat akan dijalankan sebelum ekspor mulai.".to_string()), c.dim),
+                            crate::kemampuan::Status::Berisiko => (n.pesan.clone(), egui::Color32::from_rgb(0xD9, 0x90, 0x3A)),
+                            crate::kemampuan::Status::GagalUji => (Some(format!("{}{}", n.pesan.clone().unwrap_or_default(), suffix_alt("Alternatif terverifikasi:"))), c.danger),
+                            crate::kemampuan::Status::TidakDidukung => (Some(format!("{}{}", n.pesan.clone().unwrap_or_default(), suffix_alt("Alternatif:"))), c.danger),
+                            crate::kemampuan::Status::TidakDiketahui if crate::sistem::PONSEL => (Some("Kemampuan pengolah ini belum terbaca di perangkat ini. Uji singkat akan dijalankan sebelum ekspor mulai.".to_string()), c.dim),
+                            _ => (None, c.dim),
+                        };
+                        if let Some(t) = teks {
+                            ui.label(RichText::new(t).color(warna));
+                        }
+                        if crate::sistem::PONSEL {
+                            let status_uji = x.dites.lock().unwrap().clone();
+                            let sibuk = status_uji.as_deref() == Some("menguji");
+                            ui.horizontal(|ui| {
+                                if ui.add_enabled(!sibuk, egui::Button::new(if sibuk { "Menguji…" } else { "Uji kombinasi ini di perangkat" })).clicked() {
+                                    let s2 = x.settings();
+                                    let dites2 = x.dites.clone();
+                                    let ctx2 = ui.ctx().clone();
+                                    *x.dites.lock().unwrap() = Some("menguji".to_string());
+                                    std::thread::spawn(move || {
+                                        let ok = crate::export::uji_target(eng_evaluasi, &s2, cw, ch);
+                                        *dites2.lock().unwrap() = Some(if ok { "Uji berhasil ✓ — kombinasi ini terverifikasi di perangkat ini.".to_string() } else { "Uji gagal ✕ — kombinasi ini tidak lolos di perangkat ini; ekspor akan melewatinya.".to_string() });
+                                        ctx2.request_repaint();
+                                    });
+                                }
+                                if let Some(msg) = &status_uji {
+                                    if msg != "menguji" {
+                                        ui.label(RichText::new(msg.clone()).color(c.dim).small());
+                                    }
+                                }
+                            });
+                        }
+                    }
                 }
                 ui.separator();
                 let mut on = x.sound.is_some();

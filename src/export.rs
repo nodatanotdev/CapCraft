@@ -118,6 +118,73 @@ pub fn engines(codec: Codec) -> Vec<Engine> {
     all[(codec == Codec::Hevc) as usize].clone()
 }
 
+fn kunci_uji(e: Engine, codec: Codec, fps: u32, w: u32, h: u32) -> String {
+    format!(
+        "{}|{}|{}x{}@{}|{}|{}",
+        e.label(),
+        match codec {
+            Codec::H264 => "h264",
+            Codec::Hevc => "hevc",
+        },
+        w,
+        h,
+        fps,
+        crate::kemampuan::id_perangkat(),
+        env!("CARGO_PKG_VERSION")
+    )
+}
+
+fn uji_map() -> &'static Mutex<HashMap<String, bool>> {
+    static C: OnceLock<Mutex<HashMap<String, bool>>> = OnceLock::new();
+    C.get_or_init(|| {
+        let mut m = HashMap::new();
+        let f = crate::sistem::data_dir().join("log").join("kemampuan.txt");
+        if let Ok(s) = std::fs::read_to_string(&f) {
+            for baris in s.lines() {
+                if let Some((k, v)) = baris.rsplit_once('=') {
+                    m.insert(k.to_string(), v == "1");
+                }
+            }
+        }
+        Mutex::new(m)
+    })
+}
+
+/// Hasil uji terdahulu untuk kombinasi ini, bila ada (tanpa menjalankan uji baru).
+pub fn hasil_uji(e: Engine, codec: Codec, fps: u32, w: u32, h: u32) -> Option<bool> {
+    uji_map().lock().unwrap().get(&kunci_uji(e, codec, fps, w, h)).copied()
+}
+
+/// Uji satu encoder sungguhan pada ukuran dan FPS target yang sebenarnya.
+/// Probe kecil di `engines()` hanya untuk daftar pilihan; encoder yang lolos di
+/// 640x360 bisa saja menolak atau menggantung di ukuran target, jadi keputusan
+/// terakhir memakai uji ini. Hasil disimpan per kombinasi (termasuk ke disk,
+/// per perangkat dan per versi aplikasi).
+pub fn uji_target(e: Engine, s: &Settings, w: u32, h: u32) -> bool {
+    if let Some(v) = hasil_uji(e, s.codec, s.fps, w, h) {
+        return v;
+    }
+    let ok = (|| {
+        let mut t = tool("ffmpeg").ok()?;
+        t.args(["-v", "error", "-f", "lavfi", "-i", &format!("color=black:s={w}x{h}:r={}", s.fps), "-frames:v", "20", "-pix_fmt", "nv12"]);
+        t.args(encoder_args(e, s));
+        t.args(["-f", "null", "-"]);
+        t.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        let mut c = t.spawn().ok()?;
+        Some(ended(&mut c, Duration::from_secs(20)))
+    })()
+    .unwrap_or(false);
+    let kunci = kunci_uji(e, s.codec, s.fps, w, h);
+    uji_map().lock().unwrap().insert(kunci.clone(), ok);
+    let dir = crate::sistem::data_dir().join("log");
+    if std::fs::create_dir_all(&dir).is_ok() {
+        if let Ok(mut g) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("kemampuan.txt")) {
+            let _ = writeln!(g, "{kunci}={}", ok as u8);
+        }
+    }
+    ok
+}
+
 /// Tunggu program selesai dengan baik; yang macet dihentikan.
 fn ended(c: &mut std::process::Child, limit: Duration) -> bool {
     let t = Instant::now();
@@ -140,6 +207,10 @@ pub struct Progress {
     pub total: AtomicU64,
     pub cancel: AtomicBool,
     pub stage: Mutex<String>,
+    /// Kapan tahap terakhir dimulai; dasar peringatan "terlalu lama diam di tahap ini".
+    pub sejak: Mutex<Option<Instant>>,
+    /// Sudah ada frame yang berhasil dikirim ke encoder.
+    pub frame_pertama: AtomicBool,
 }
 impl Progress {
     pub fn fraction(&self) -> f32 {
@@ -148,6 +219,13 @@ impl Progress {
     }
     fn stage(&self, s: impl Into<String>) {
         *self.stage.lock().unwrap() = s.into();
+        *self.sejak.lock().unwrap() = Some(Instant::now());
+    }
+    /// Teks tahap sekarang dan sudah berapa lama tahap ini berjalan.
+    pub fn tahap(&self) -> (String, Duration) {
+        let nama = self.stage.lock().unwrap().clone();
+        let lama = self.sejak.lock().unwrap().map_or(Duration::ZERO, |t| t.elapsed());
+        (nama, lama)
     }
     fn check(&self) -> Result<()> {
         if self.cancel.load(Relaxed) {
@@ -214,7 +292,10 @@ impl Decoder {
     fn frame(&mut self, t: Ticks, name: &str) -> Result<Arc<Nv12>> {
         let want = (secs(t.max(0)) * self.fps + 1e-3).floor() as usize;
         while !self.ended && (self.cur.is_none() || self.next <= want) {
-            match self.rx.recv() {
+            match self.rx.recv_timeout(Duration::from_secs(30)) {
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+                    bail!("{name} tidak mengirim gambar selama 30 detik saat membaca media. File sumber mungkin rusak, terlalu besar, atau codec-nya tidak dikenali perangkat ini.");
+                }
                 Ok(data) => {
                     if let Some(old) = self.cur.take().and_then(Arc::into_inner) {
                         let _ = self.back.send(old.data);
@@ -416,6 +497,80 @@ pub fn ensure_effects(p: &Project, lib: &Arc<Library>, cancel: &AtomicBool) -> R
 }
 
 pub fn run(p: &Project, lib: &Arc<Library>, s: &Settings, pr: &Progress) -> Result<Report> {
+    let t0 = Instant::now();
+    let r = run_dalam(p, lib, s, pr);
+    let (w, h) = canvas(p, s.short);
+    let hasil = match &r {
+        Ok(rep) => format!("berhasil dengan {}, {} frame dalam {:.0} detik; catatan: {}", rep.engine.label(), rep.frames, rep.seconds, rep.notes.join(" · ")),
+        Err(e) => format!("gagal: {e:#}"),
+    };
+    let (tahap, _) = pr.tahap();
+    tulis_log(&baris_log(s, w, h, &hasil, &tahap, t0.elapsed().as_secs_f64()));
+    r
+}
+
+/// Satu baris JSON log ekspor (untuk tombol "Salin log ekspor" di dialog).
+fn baris_log(s: &Settings, w: u32, h: u32, hasil: &str, tahap: &str, detik: f64) -> String {
+    fn j(v: &str) -> String {
+        let mut o = String::with_capacity(v.len() + 2);
+        o.push('"');
+        for c in v.chars() {
+            match c {
+                '"' => {
+                    o.push('\\');
+                    o.push('"');
+                }
+                '\\' => o.push_str("\\\\"),
+                '\n' => o.push_str("\\n"),
+                '\r' => o.push_str("\\r"),
+                '\t' => o.push_str("\\t"),
+                c if (c as u32) < 0x20 => o.push_str(&format!("\\u{:04x}", c as u32)),
+                c => o.push(c),
+            }
+        }
+        o.push('"');
+        o
+    }
+    let epoch = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    format!(
+        "{{\"waktu\":{epoch},\"versi\":{},\"ponsel\":{},\"codec\":{},\"pengolah\":{},\"ukuran\":\"{w}x{h}\",\"fps\":{},\"kbps\":{},\"hasil\":{},\"tahap\":{},\"detik\":{detik:.1}}}",
+        j(env!("CARGO_PKG_VERSION")),
+        crate::sistem::PONSEL,
+        j(match s.codec { Codec::H264 => "h264", Codec::Hevc => "hevc" }),
+        j(s.engine.map_or("otomatis", |e| e.label())),
+        s.fps,
+        s.video_kbps,
+        j(hasil),
+        j(tahap),
+    )
+}
+
+fn tulis_log(baris: &str) {
+    let dir = crate::sistem::data_dir().join("log");
+    if std::fs::create_dir_all(&dir).is_ok() {
+        let f = dir.join("ekspor.jsonl");
+        if std::fs::metadata(&f).map_or(0, |m| m.len()) > 2_000_000 {
+            let _ = std::fs::remove_file(&f);
+        }
+        if let Ok(mut g) = std::fs::OpenOptions::new().create(true).append(true).open(&f) {
+            let _ = writeln!(g, "{baris}");
+        }
+    }
+}
+
+/// Isi log ekspor terakhir, untuk disalin pengguna ke pengembang.
+pub fn log_terakhir() -> String {
+    let f = crate::sistem::data_dir().join("log").join("ekspor.jsonl");
+    match std::fs::read_to_string(&f) {
+        Ok(s) if !s.trim().is_empty() => {
+            let ambil = s.len().saturating_sub(6000);
+            s.get(ambil..).unwrap_or(&s).to_string()
+        }
+        _ => "Belum ada ekspor yang tercatat di perangkat ini.".to_string(),
+    }
+}
+
+fn run_dalam(p: &Project, lib: &Arc<Library>, s: &Settings, pr: &Progress) -> Result<Report> {
     let started = Instant::now();
     let dur = p.duration();
     if dur == 0 {
@@ -461,13 +616,45 @@ pub fn run(p: &Project, lib: &Arc<Library>, s: &Settings, pr: &Progress) -> Resu
     if s.codec == Codec::H264 && w.max(h) > 4096 {
         order.retain(|e| *e == Engine::Cpu);
     }
+    // Uji tiap encoder pada ukuran/FPS target. Yang menurut API perangkat berada
+    // di luar batas dilewati sekarang; yang gagal uji dilewati setelah uji singkat.
+    pr.stage("Menguji encoder pada ukuran target");
     let mut notes = vec![];
+    let mut jalan: Vec<Engine> = vec![];
+    for e in &order {
+        match crate::kemampuan::nilai(*e, s.codec, s.fps, w, h) {
+            crate::kemampuan::Nilai { status: crate::kemampuan::Status::TidakDidukung, pesan } => {
+                notes.push(format!("{} dilewati: {}", e.label(), pesan.unwrap_or_else(|| "di luar batas encoder perangkat".to_string())));
+            }
+            _ => jalan.push(*e),
+        }
+    }
+    if jalan.is_empty() {
+        bail!("Tidak ada pengolah yang bisa dipakai pada ukuran ini di perangkat ini. {}", notes.join("; "));
+    }
+    let dites: Vec<(Engine, bool)> = std::thread::scope(|sc| {
+        let h: Vec<_> = jalan.iter().map(|&e| (e, sc.spawn(move || uji_target(e, s, w, h)))).collect();
+        h.into_iter().map(|(e, h)| (e, h.join().unwrap_or(false))).collect()
+    });
+    let lulus: Vec<Engine> = dites.iter().filter(|(_, ok)| *ok).map(|(e, _)| *e).collect();
+    if !lulus.is_empty() {
+        for (e, ok) in &dites {
+            if !ok {
+                notes.push(format!("{} tidak lolos uji {}x{}@{} — dilewati", e.label(), w, h, s.fps));
+            }
+        }
+        order.retain(|e| lulus.contains(e));
+    }
     for e in order {
         pr.done.store(0, Relaxed);
+        pr.frame_pertama.store(false, Relaxed);
         pr.total.store(frames, Relaxed);
         pr.stage(format!("Mengekspor dengan {}", e.label()));
         match encode(p, lib, s, e, &wav, &part, frames, pr) {
-            Ok(size) => {
+            Ok((size, efek_lewat)) => {
+                if efek_lewat {
+                    notes.push("Efek lanjutan dimatikan: penyusunan shader melewati batas waktu 20 detik. Hasil tetap dibuat tanpa efek itu.".to_string());
+                }
                 std::fs::rename(&part, &s.path).context("Hasil ekspor tidak bisa disimpan. Mungkin file lama sedang dibuka.")?;
                 let bytes = s.path.metadata().map_or(0, |m| m.len());
                 return Ok(Report { path: s.path.clone(), engine: e, frames, size, bytes, seconds: started.elapsed().as_secs_f64(), notes });
@@ -598,7 +785,7 @@ fn encoder_args(e: Engine, s: &Settings) -> Vec<String> {
     a
 }
 
-fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, part: &Path, frames: u64, pr: &Progress) -> Result<(u32, u32), Fail> {
+fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, part: &Path, frames: u64, pr: &Progress) -> Result<((u32, u32), bool), Fail> {
     let (w, h) = canvas(p, s.short);
     let mut c = tool("ffmpeg")?;
     c.args(["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "nv12", "-video_size", &format!("{w}x{h}"), "-framerate", &s.fps.to_string()]);
@@ -649,9 +836,9 @@ fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, 
         true
     });
     let limit = ts.is_some().then(|| Duration::from_secs(20));
-    let res = feed(p, lib, (w, h), s, frames, tx, &pool, pr, limit);
+    let res = feed(p, lib, (w, h), s, frames, e.label(), tx, &pool, pr, limit);
     // Batal, galat, atau encoder macet.
-    let mut stuck = matches!(res, Ok(Fed::Stuck));
+    let mut stuck = matches!(res, Ok((Fed::Stuck, _)));
     if res.is_err() || stuck {
         let _ = run.child.kill();
     }
@@ -665,7 +852,7 @@ fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, 
         stuck = t.elapsed() >= l;
     }
     let (ok, msg) = run.wait()?;
-    res?;
+    let (_, efek_lewat) = res?;
     if !ok || !wrote {
         if msg.contains("No space left") {
             return Err(Fail::Fatal(anyhow!("Disk penuh saat mengekspor. Kosongkan ruang lalu coba lagi.")));
@@ -704,7 +891,7 @@ fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, 
             return Err(Fail::Encoder("hasilnya tidak lengkap".into()));
         }
     }
-    Ok((w, h))
+    Ok(((w, h), efek_lewat))
 }
 
 enum Fed {
@@ -717,9 +904,11 @@ enum Fed {
 
 /// Gambar semua frame. `limit`: paling lama menunggu encoder menerima satu gambar.
 #[allow(clippy::too_many_arguments)]
-fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frames: u64, tx: SyncSender<Vec<u8>>, pool: &Receiver<Vec<u8>>, pr: &Progress, limit: Option<Duration>) -> Result<Fed> {
+fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frames: u64, label: &str, tx: SyncSender<Vec<u8>>, pool: &Receiver<Vec<u8>>, pr: &Progress, limit: Option<Duration>) -> Result<(Fed, bool)> {
     use wgpu::{BufferUsages as B, TextureFormat as F, TextureUsages as U};
+    pr.stage("Menyiapkan GPU");
     let mut r = Renderer::new(p, lib, w, h)?;
+    pr.stage(format!("Menggambar frame pertama dengan {label}"));
     let stride = align(w) as usize;
     let size = stride * h as usize * 3 / 2;
     let use_ = U::RENDER_ATTACHMENT | U::COPY_SRC;
@@ -732,6 +921,7 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
     let mut n_sent = 0u64;
     let mut take = |r: &Renderer, busy: &mut VecDeque<(wgpu::Buffer, Receiver<bool>)>| -> Result<Result<wgpu::Buffer, Fed>> {
         let (b, rx) = busy.pop_front().unwrap();
+        let tunggu = Instant::now();
         loop {
             if let Ok(ok) = rx.try_recv() {
                 if !ok {
@@ -739,7 +929,14 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
                 }
                 break;
             }
-            r.comp.device.poll(wgpu::PollType::wait_indefinitely())?;
+            if r.comp.hilang() {
+                bail!("GPU perangkat hilang di tengah ekspor — driver grafis berhenti. Coba lagi; bila berulang, salin log ekspornya untuk dilaporkan.");
+            }
+            if tunggu.elapsed() > Duration::from_secs(30) {
+                bail!("GPU tidak mengirim gambar selama 30 detik{} — driver grafis mungkin macet. Coba lagi, atau pilih pengolah lain.", if n_sent == 0 { " pada frame pertama" } else { "" });
+            }
+            pr.check()?;
+            r.comp.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: Some(Duration::from_millis(100)) })?;
         }
         let mut out = pool.try_recv().unwrap_or_default();
         out.clear();
@@ -765,6 +962,10 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
             pr.check()?;
             std::thread::sleep(Duration::from_millis(1));
         }
+        if n_sent == 0 {
+            pr.frame_pertama.store(true, Relaxed);
+            pr.stage(format!("Mengekspor dengan {label}"));
+        }
         n_sent += 1;
         pr.done.store(n_sent, Relaxed);
         Ok(Ok(b))
@@ -780,7 +981,7 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
         if free.is_empty() {
             match take(&r, &mut busy)? {
                 Ok(b) => free.push(b),
-                Err(e) => return Ok(e),
+                Err(e) => return Ok((e, r.comp.efek_lewat)),
             }
         }
         let at = (i as i128 * TPS as i128 / s.fps as i128) as Ticks;
@@ -795,8 +996,33 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
     }
     while !busy.is_empty() {
         if let Err(e) = take(&r, &mut busy)? {
-            return Ok(e);
+            return Ok((e, r.comp.efek_lewat));
         }
     }
-    Ok(Fed::All)
+    Ok((Fed::All, r.comp.efek_lewat))
+}
+
+#[cfg(test)]
+mod uji {
+    use super::*;
+
+    #[test]
+    fn baris_log_rapi_dan_aman() {
+        let s = Settings { path: PathBuf::from("x.mp4"), short: 1080, fps: 60, codec: Codec::H264, video_kbps: 12000, audio_kbps: 256, engine: None };
+        let b = baris_log(&s, 1920, 1080, "gagal: \"macet\"\nbaris baru", "Menggambar frame pertama", 12.34);
+        assert!(b.contains("\"ukuran\":\"1920x1080\""), "{b}");
+        assert!(b.contains("\"fps\":60"), "{b}");
+        assert!(b.contains("\\\"macet\\\""), "{b}");
+        assert!(b.contains("\\nbaris baru"), "{b}");
+        assert!(b.trim_end().ends_with('}'), "{b}");
+    }
+
+    #[test]
+    fn tahap_mengingat_waktu_mulai() {
+        let p = Progress::default();
+        assert_eq!(p.tahap().1, Duration::ZERO);
+        p.stage("Menguji encoder");
+        assert_eq!(p.tahap().0, "Menguji encoder");
+        assert!(p.tahap().1 < Duration::from_secs(5));
+    }
 }

@@ -1,6 +1,7 @@
 package id.capcraft.app;
 
 import android.Manifest;
+import android.app.ActivityManager;
 import android.app.NativeActivity;
 import android.app.PendingIntent;
 import android.content.ClipData;
@@ -16,6 +17,8 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Insets;
+import android.media.MediaCodecInfo;
+import android.media.MediaCodecList;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -33,6 +36,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.Selection;
 import android.util.Base64;
+import android.util.Range;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -179,11 +183,110 @@ public class Utama extends NativeActivity {
                     return u.ucap(a.split("\n"), b);
                 case "pasang":
                     return u.pasang(new File(a));
+                case "kemampuan":
+                    return u.kemampuan();
+                case "fpsmaks":
+                    return fpsmaks(a);
                 default:
                     return "!Perintah tidak dikenal: " + perintah;
             }
         } catch (Exception e) {
             return "!" + (e.getMessage() == null ? e.toString() : e.getMessage());
+        }
+    }
+
+    // ---------- Kemampuan encoder perangkat (dasar rekomendasi ekspor) ----------
+
+    private static String bersih(String x) {
+        return x == null ? "" : x.replace(";", " ").replace("\n", " ");
+    }
+
+    private String kemampuan() {
+        StringBuilder s = new StringBuilder();
+        try {
+            ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            ActivityManager.MemoryInfo mem = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mem);
+            s.append("ram;").append(mem.totalMem).append("\n");
+        } catch (Exception e) {
+            s.append("ram;0\n");
+        }
+        String soc = Build.VERSION.SDK_INT >= 31 ? bersih(Build.SOC_MODEL) : "";
+        s.append("build;").append(bersih(Build.MANUFACTURER)).append(";").append(bersih(Build.MODEL)).append(";").append(Build.VERSION.SDK_INT).append(";").append(soc).append("\n");
+        for (String mime : new String[] {"video/avc", "video/hevc"}) {
+            for (MediaCodecInfo info : encoderUntuk(mime)) {
+                try {
+                    MediaCodecInfo.VideoCapabilities vc = info.getCapabilitiesForType(mime).getVideoCapabilities();
+                    if (vc == null) {
+                        continue;
+                    }
+                    Range<Integer> br = vc.getBitrateRange();
+                    s.append("enc;").append(mime).append(";").append(bersih(info.getName())).append(";")
+                            .append(vc.getSupportedWidths().getUpper()).append(";").append(vc.getSupportedHeights().getUpper()).append(";")
+                            .append(br.getLower()).append(";").append(br.getUpper()).append("\n");
+                } catch (Exception e) {
+                    // Encoder ini dilewati; encoder lain tetap dilaporkan.
+                }
+            }
+        }
+        return s.toString();
+    }
+
+    private static java.util.List<MediaCodecInfo> encoderUntuk(String mime) {
+        java.util.List<MediaCodecInfo> hasil = new java.util.ArrayList<>();
+        try {
+            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos()) {
+                if (!info.isEncoder()) {
+                    continue;
+                }
+                for (String t : info.getSupportedTypes()) {
+                    if (t.equalsIgnoreCase(mime)) {
+                        hasil.add(info);
+                        break;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Daftar kosong berarti tidak diketahui; pemanggil memperlakukannya begitu.
+        }
+        return hasil;
+    }
+
+    private static String fpsmaks(String a) {
+        // a = mime|nama|WxH. Balasan: fpsMin;fpsMaks, atau 0;0 bila ukuran tidak didukung.
+        if (Build.VERSION.SDK_INT < 23) {
+            return "0;0";
+        }
+        try {
+            String[] p = a.split("\\|");
+            String mime = p[0];
+            String nama = p.length > 1 ? p[1] : "";
+            String[] uk = p[2].split("x");
+            int w = Integer.parseInt(uk[0]), h = Integer.parseInt(uk[1]);
+            MediaCodecInfo dipilih = null;
+            for (MediaCodecInfo info : encoderUntuk(mime)) {
+                if (info.getName().equals(nama)) {
+                    dipilih = info;
+                    break;
+                }
+                if (dipilih == null) {
+                    dipilih = info;
+                }
+            }
+            if (dipilih == null) {
+                return "0;0";
+            }
+            MediaCodecInfo.VideoCapabilities vc = dipilih.getCapabilitiesForType(mime).getVideoCapabilities();
+            if (vc == null || !vc.isSizeSupported(w, h)) {
+                return "0;0";
+            }
+            Range<Double> r = vc.getAchievableFrameRatesFor(w, h);
+            if (r == null) {
+                return "0;0";
+            }
+            return String.format(java.util.Locale.US, "%.3f;%.3f", r.getLower(), r.getUpper());
+        } catch (Exception e) {
+            return "0;0";
         }
     }
 

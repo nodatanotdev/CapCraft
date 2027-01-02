@@ -7,7 +7,9 @@ use anyhow::{Result, anyhow, bail};
 use bytemuck::{Pod, Zeroable};
 use eframe::wgpu::{self, util::DeviceExt};
 use std::collections::HashMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 
@@ -138,6 +140,12 @@ pub struct Compositor {
     pub wait: bool,
     /// Gambar terakhir digambar tanpa efek lanjutan karena belum siap.
     pub pending: bool,
+    /// Penyusunan pustaka efek melewati batas waktu; efek lanjutan dimatikan untuk sesi ini.
+    pub efek_lewat: bool,
+    /// Pegangan GPU headless bersama (None untuk GPU jendela).
+    pinjaman: Option<Arc<()>>,
+    /// Penanda device hilang dari GPU bersama; ekspor memeriksa ini lewat `hilang()`.
+    hilang: Option<Arc<AtomicBool>>,
     pub layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
     dummy: wgpu::TextureView,
@@ -205,6 +213,45 @@ fn samp_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
     wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None }
 }
 
+/// GPU tanpa jendela yang tetap terbuka selama aplikasi berjalan. Driver tertentu
+/// pernah macet saat pustakanya dilepas di satu utas sementara utas lain keluar,
+/// jadi GPU ini tidak ditutup setelah setiap ekspor atau gambar sampul.
+struct Bersama {
+    jalur: Option<wgpu::Backends>,
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    hilang: Arc<AtomicBool>,
+    pemakai: Arc<()>,
+    _instance: wgpu::Instance,
+}
+
+impl Bersama {
+    fn buka(jalur: Option<wgpu::Backends>) -> Result<Self> {
+        let d0 = wgpu::InstanceDescriptor::new_without_display_handle();
+        // wgpu menyusun beberapa shader komputasi sendiri saat GPU dibuka; kita tidak
+        // memakai perintah gambar tak langsung, jadi compiler driver tidak dibebani.
+        let flags = d0.flags.difference(wgpu::InstanceFlags::VALIDATION_INDIRECT_CALL);
+        let inst = wgpu::Instance::new(wgpu::InstanceDescriptor { backends: jalur.unwrap_or(d0.backends), flags, ..d0 });
+        let ask = |fallback| {
+            let o = wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, force_fallback_adapter: fallback, ..Default::default() };
+            pollster::block_on(inst.request_adapter(&o))
+        };
+        let a = ask(false).or_else(|_| ask(true)).map_err(|e| anyhow!("Tidak ada GPU yang bisa dipakai: {e}"))?;
+        let info = a.get_info();
+        let (device, queue) = pollster::block_on(a.request_device(&wgpu::DeviceDescriptor { label: Some("capcraft-headless"), required_limits: crate::grafis::limits(info.backend, &a.limits()), ..Default::default() }))?;
+        crate::grafis::catat(&format!("GPU headless dibuka: {} ({:?}, {} {})", info.name, info.backend, info.driver, info.driver_info));
+        let hilang = Arc::new(AtomicBool::new(false));
+        crate::grafis::awasi(&device, hilang.clone());
+        Ok(Self { jalur, device, queue, hilang, pemakai: Arc::new(()), _instance: inst })
+    }
+    /// OpenGL hanya punya satu konteks, jadi satu GPU hanya untuk satu pemakai pada satu waktu.
+    fn bebas(&self) -> bool {
+        self.device.adapter_info().backend != wgpu::Backend::Gl || Arc::strong_count(&self.pemakai) == 1
+    }
+}
+
+static BERSAMA: Mutex<Vec<Bersama>> = Mutex::new(vec![]);
+
 impl Compositor {
     pub fn new(device: wgpu::Device, queue: wgpu::Queue) -> Self {
         use wgpu::TextureViewDimension::{D2, D3};
@@ -240,6 +287,9 @@ impl Compositor {
             full: None,
             wait: false,
             pending: false,
+            efek_lewat: false,
+            pinjaman: None,
+            hilang: None,
             layout,
             sampler,
             slots: HashMap::new(),
@@ -257,21 +307,65 @@ impl Compositor {
             queue,
         }
     }
-    /// GPU tanpa jendela, untuk ekspor dan tes.
+    /// Sesuaikan jendela aplikasi dengan GPU perangkatnya (Android):
+    /// backend dipilih `grafis::mulai`, limit dibuat aman, info adapter dicatat.
+    /// Ekspor headless memakai jalur yang sama supaya tidak membuka jalur kedua.
+    pub fn fit_window(o: &mut eframe::NativeOptions) {
+        if let eframe::egui_wgpu::WgpuSetup::CreateNew(s) = &mut o.wgpu_options.wgpu_setup {
+            let jalur = crate::grafis::mulai();
+            s.instance_descriptor.backends = jalur.backends();
+            s.device_descriptor = Arc::new(|a| {
+                let i = a.get_info();
+                crate::grafis::jalan(i.backend, &format!("{} ({:?}, {} {})", i.name, i.backend, i.driver, i.driver_info));
+                eframe::wgpu::DeviceDescriptor { label: Some("capcraft"), required_limits: crate::grafis::limits(i.backend, &a.limits()), ..Default::default() }
+            });
+        }
+    }
+
+    /// GPU tanpa jendela, untuk ekspor dan tes. Dipinjam dari GPU headless bersama
+    /// (tetap terbuka selama aplikasi berjalan) pada jalur yang sama dengan jendela.
     pub fn headless() -> Result<Self> {
-        let inst = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-        let ask = |fallback| {
-            let o = wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, force_fallback_adapter: fallback, ..Default::default() };
-            pollster::block_on(inst.request_adapter(&o))
+        // Pembuatan adapter/device bisa menggantung pada driver tertentu; beri batas waktu
+        // supaya ekspor gagal dengan pesan yang jelas, bukan diam di 0%.
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(Self::headless_di(crate::grafis::jalur()));
+        });
+        match rx.recv_timeout(Duration::from_secs(20)) {
+            Ok(r) => r,
+            Err(_) => Err(anyhow!("GPU tidak bisa dibuat dalam 20 detik — driver grafis tidak merespons")),
+        }
+    }
+
+    /// Seperti `headless`, di jalur tertentu. GPU dibuka sekali dan dipakai bersama;
+    /// device yang dilaporkan hilang dibuang dan dibuka ulang untuk peminjam berikutnya.
+    fn headless_di(jalur: Option<wgpu::Backends>) -> Result<Self> {
+        let (device, queue, pemakai, hilang) = {
+            let mut v = BERSAMA.lock().unwrap_or_else(|e| e.into_inner());
+            v.retain(|g| !g.hilang.load(Relaxed));
+            let i = match v.iter().position(|g| g.jalur == jalur && g.bebas()) {
+                Some(i) => i,
+                None => {
+                    v.push(Bersama::buka(jalur)?);
+                    v.len() - 1
+                }
+            };
+            let g = &v[i];
+            (g.device.clone(), g.queue.clone(), g.pemakai.clone(), g.hilang.clone())
         };
-        let a = ask(false).or_else(|_| ask(true)).map_err(|e| anyhow!("Tidak ada GPU yang bisa dipakai: {e}"))?;
-        let (d, q) = pollster::block_on(a.request_device(&wgpu::DeviceDescriptor { required_limits: a.limits(), ..Default::default() }))?;
-        let mut c = Self::new(d, q);
+        let mut c = Self::new(device, queue);
         c.wait = true;
+        c.pinjaman = Some(pemakai);
+        c.hilang = Some(hilang);
         Ok(c)
     }
+
     pub fn ready(&self) -> bool {
-        self.full.as_ref().is_some_and(|f| f.get().is_some())
+        !self.hilang() && self.full.as_ref().is_some_and(|f| f.get().is_some())
+    }
+    /// GPU bersama ini sudah dilaporkan hilang oleh driver.
+    pub fn hilang(&self) -> bool {
+        self.hilang.as_ref().is_some_and(|h| h.load(Relaxed))
     }
     /// Mulai siapkan pustaka efek lanjutan tanpa menahan yang lain.
     pub fn warm(&mut self) -> &Arc<OnceLock<wgpu::RenderPipeline>> {
@@ -359,12 +453,28 @@ impl Compositor {
     }
     fn paint(&mut self, items: &[Item], bg: wgpu::Color, target: &wgpu::Texture) {
         use wgpu::TextureUsages as U;
-        let full = items.iter().any(Item::heavy).then(|| {
-            let (wait, f) = (self.wait, self.warm().clone());
-            if wait { Some(f.wait().clone()) } else { f.get().cloned() }
-        });
-        self.pending |= matches!(full, Some(None));
-        let full = full.flatten();
+        let mut full = None;
+        if !self.efek_lewat && items.iter().any(Item::heavy) {
+            let f = self.warm().clone();
+            if self.wait {
+                // Ekspor menunggu pustaka efek, tetapi dengan batas: driver yang macet saat
+                // menyusun shader tidak boleh menahan ekspor selamanya. Lewat batas, efek
+                // lanjutan dimatikan untuk sesi ini dan ekspor lanjut.
+                let t0 = Instant::now();
+                while full.is_none() && t0.elapsed() < Duration::from_secs(20) {
+                    full = f.get().cloned();
+                    if full.is_none() {
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
+                }
+                if full.is_none() {
+                    self.efek_lewat = true;
+                }
+            } else {
+                full = f.get().cloned();
+            }
+        }
+        self.pending |= items.iter().any(Item::heavy) && full.is_none() && !self.efek_lewat;
         let (w, h) = (target.width(), target.height());
         let view = target.create_view(&Default::default());
         let max = self.device.limits().max_texture_dimension_2d;
@@ -610,8 +720,20 @@ impl Compositor {
             wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
         );
         self.queue.submit([enc.finish()]);
-        buf.map_async(wgpu::MapMode::Read, .., |_| {});
-        self.device.poll(wgpu::PollType::wait_indefinitely())?;
+        let (tx, rx) = std::sync::mpsc::channel();
+        buf.map_async(wgpu::MapMode::Read, .., move |r| {
+            let _ = tx.send(r.is_ok());
+        });
+        let t0 = Instant::now();
+        loop {
+            if rx.try_recv().is_ok() {
+                break;
+            }
+            if t0.elapsed() > Duration::from_secs(10) {
+                bail!("GPU tidak mengirim gambar dalam 10 detik");
+            }
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: Some(Duration::from_millis(100)) })?;
+        }
         let m = buf.get_mapped_range(..).map_err(|e| anyhow!("{e}"))?;
         Ok(m.chunks(stride as usize).flat_map(|r| r[..w as usize * 4].iter().copied()).collect())
     }
