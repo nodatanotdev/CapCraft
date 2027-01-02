@@ -93,6 +93,9 @@ fn key(h: &mut H, m: Modifiers, k: Key) {
     h.run_steps(3);
 }
 fn project_with(h: &mut H, files: &[PathBuf]) {
+    // Splash pembuka digerakkan waktu nyata; tunggu sampai beranda
+    // benar-benar tergambar agar tidak bergantung pada kecepatan frame.
+    until(h, "beranda tampil", |h| h.query_by_label("Buat proyek").is_some() || h.query_by_label("Video baru").is_some());
     let name = if h.query_by_label("Buat proyek").is_some() { "Buat proyek" } else { "Video baru" };
     click(h, name);
     for (i, f) in files.iter().enumerate() {
