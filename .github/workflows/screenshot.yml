@@ -60,7 +60,7 @@ jobs:
           git config user.email "418982-chetan-g@gmail.com"
           git add target/tmp/ui/tema-*.png
           git commit -m "Potret tema CI (sementara, gate PR)"
-          git push
+          git push "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" "HEAD:${{ github.ref_name }}"
       - name: Potret beranda dan timeline
         continue-on-error: true
         timeout-minutes: 20
