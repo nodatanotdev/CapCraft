@@ -183,15 +183,16 @@ impl App {
                 self.tl.fit = true;
             }
             let old = self.tl.zoom;
-            if btn(ui, true, ic::MAGNIFYING_GLASS_PLUS, "Perbesar", "Ctrl + roda mouse") {
+            if btn(ui, true, ic::MAGNIFYING_GLASS_PLUS, "Perbesar", "Ctrl + roda mouse atau cubit dua jari") {
                 self.tl.zoom = (self.tl.zoom * 1.4).min(800.0);
             }
             if !self.small {
                 ui.spacing_mut().slider_width = 110.0;
                 let r = ui.add(egui::Slider::new(&mut self.tl.zoom, 2.0..=800.0).logarithmic(true).show_value(false));
                 r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Perbesar timeline"));
+                r.on_hover_text("Ctrl + roda mouse atau cubit dua jari");
             }
-            if btn(ui, true, ic::MAGNIFYING_GLASS_MINUS, "Perkecil", "") {
+            if btn(ui, true, ic::MAGNIFYING_GLASS_MINUS, "Perkecil", "Ctrl + roda mouse atau cubit dua jari") {
                 self.tl.zoom = (self.tl.zoom / 1.4).max(2.0);
             }
             if self.tl.zoom != old {
@@ -280,8 +281,11 @@ impl App {
         }
         // Zoom dan geser dengan roda mouse.
         if ui.rect_contains_pointer(full) {
-            let (z, s, shift) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta(), i.modifiers.shift));
-            if z != 1.0
+            // Cubit multi-touch ditangani blok khusus di bawah (berjangkar
+            // di titik tengah cubit); di sini hanya Ctrl+roda / gestur Zoom.
+            let (z, s, shift, multi) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta(), i.modifiers.shift, i.multi_touch().is_some()));
+            if !multi
+                && z != 1.0
                 && let Some(m) = ui.input(|i| i.pointer.hover_pos())
             {
                 let at = self.tl.scroll + ((m.x - lane.left()) / self.tl.zoom) as f64;
@@ -293,12 +297,16 @@ impl App {
                 self.tl.scroll = (self.tl.scroll - (dx / self.tl.zoom) as f64).max(0.0);
             }
         }
-        // Cubit dua jari di HP untuk zoom timeline (berjangkar di tengah: garis putar).
-        if hp
-            && let Some(z) = ui.input(|i| i.multi_touch().map(|m| m.zoom_delta))
+        // Cubit dua jari untuk zoom timeline di semua platform, berjangkar
+        // di titik tengah cubit. Di HP hasilnya dikunci ke garis putar di
+        // tengah oleh blok di bawah; di komputer jangkarnya dipertahankan.
+        if let Some((z, center)) = ui.input(|i| i.multi_touch().map(|m| (m.zoom_delta, m.center_pos)))
             && (z - 1.0).abs() > 0.0005
+            && full.contains(center)
         {
-            self.tl.zoom = (self.tl.zoom * z).clamp(8.0, 400.0);
+            let at = self.tl.scroll + ((center.x - lane.left()) / self.tl.zoom) as f64;
+            self.tl.zoom = (self.tl.zoom * z).clamp(if hp { 8.0 } else { 2.0 }, if hp { 400.0 } else { 800.0 });
+            self.tl.scroll = (at - ((center.x - lane.left()) / self.tl.zoom) as f64).max(0.0);
         }
         // Di HP garis putar diam di tengah dan jari menggeser timeline di bawahnya.
         if hp && self.tl.drag.is_none() {
@@ -328,7 +336,7 @@ impl App {
         // Klik biasa tetap memilih satu klip/garis putar. Alt+seret dan seret
         // bilah nama klip tetap memindahkan klip; pegangan tepi tetap trim.
         let mut marquee_released = false;
-        if !hp && !self.blade_mode {
+        if !hp && !self.blade_mode && ui.input(|i| i.multi_touch().is_none()) {
             let body_lane = Rect::from_min_max(pos2(lane.left(), lane.top() + RULER), lane.max);
             let (pressed, dragging, released, pos, alt) = ui.input(|i| {
                 let p = &i.pointer;

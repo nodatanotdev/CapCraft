@@ -137,7 +137,10 @@ fn hijri(days: i64) -> (i64, u32, u32) {
 }
 
 /// Tema latar beranda berdasarkan tanggal & jam perangkat.
-/// Perayaan didahulukan, lalu malam, musim hujan, pagi, senja.
+/// Perayaan didahulukan; selain itu fase hari selalu mengikuti jam:
+/// pagi 05-11, siang 11-15, sore 15-19, malam 19-05. Musim hujan tidak
+/// menggantikan fase hari, melainkan digambar sebagai rintik di atasnya
+/// (lihat `musim_hujan` dan `partikel`).
 pub(crate) fn pilih_tema() -> &'static str {
     let (days, _y, bl, tg, jam) = waktu_wib();
     let (_hy, hm, hd) = hijri(days);
@@ -149,13 +152,19 @@ pub(crate) fn pilih_tema() -> &'static str {
         "merdeka"
     } else if jam >= 19 || jam < 5 {
         "malam"
-    } else if matches!(bl, 11 | 12 | 1 | 2 | 3) {
-        "hujan"
-    } else if jam < 15 {
+    } else if jam < 11 {
         "pagi"
+    } else if jam < 15 {
+        "siang"
     } else {
         "senja"
     }
+}
+
+/// Bulan-bulan musim hujan (Nov-Mar, WIB): rintik digambar di atas tema
+/// fase hari, bukan menggantikannya.
+pub(crate) fn musim_hujan() -> bool {
+    matches!(waktu_wib().2, 11 | 12 | 1 | 2 | 3)
 }
 
 /// Malam berbintang: langit berbintang, dua lapis bukit, dan pohon pinus.
@@ -209,6 +218,32 @@ fn pagi(u: f32, v: f32) -> [f32; 3] {
     let b2 = 0.74 + 0.03 * (u * 8.0 + 2.4).sin();
     if v > b2 {
         c = mix(rgb(0x6FA85C), rgb(0x3E7A3A), (v - b2) * 3.5);
+    }
+    c
+}
+
+/// Siang tropis: langit biru cerah, matahari tinggi, awan tipis, bukit hijau terang.
+fn siang(u: f32, v: f32) -> [f32; 3] {
+    let mut c = mix(rgb(0x2E8FE3), mix(rgb(0x7CC6F5), rgb(0xDBF2FF), (v - 0.35) * 2.0), v * 1.45);
+    let (sx, sy) = (0.30f32, 0.22f32);
+    let g = (-((u - sx).powi(2) * 5.0 + (v - sy).powi(2) * 9.0)).exp();
+    c = mix(c, rgb(0xFFE9A8), g * 0.65);
+    let d = ((u - sx).powi(2) + (v - sy).powi(2)).sqrt();
+    if d < 0.04 {
+        c = mix(c, rgb(0xFFFBEF), (0.04 - d) * 20.0);
+    }
+    // Awan tipis berlapis dekat puncak langit.
+    let awan = 0.5 + 0.5 * (u * 13.0 + v * 34.0).sin() * (u * 5.0 - v * 18.0).sin();
+    if v < 0.30 {
+        c = mix(c, rgb(0xFFFFFF), awan * 0.20 * (0.30 - v) * 3.3);
+    }
+    let b1 = 0.62 + 0.04 * (u * 6.0 + 1.6).sin() + 0.018 * (u * 13.0).sin();
+    if v > b1 {
+        c = mix(rgb(0x90CC74), rgb(0x6CAB4D), (v - b1) * 3.0);
+    }
+    let b2 = 0.78 + 0.028 * (u * 8.0 + 3.1).sin();
+    if v > b2 {
+        c = mix(rgb(0x6CAB4D), rgb(0x3F7C34), (v - b2) * 3.5);
     }
     c
 }
@@ -327,6 +362,7 @@ fn paint(key: &str) -> egui::ColorImage {
     match key {
         "malam" => make(720, 420, &night),
         "pagi" => make(720, 420, &pagi),
+        "siang" => make(720, 420, &siang),
         "senja" => make(720, 420, &senja),
         "hujan" => make(720, 420, &hujan),
         "kembang" => make(720, 420, &kembang),
@@ -351,18 +387,21 @@ fn paint(key: &str) -> egui::ColorImage {
 fn partikel(p: &Painter, r: Rect, tema: &str, t: f32) {
     let h = |a: f32, b: f32| ((a * 12.9898 + b * 78.233).sin() * 43758.547).rem_euclid(1.0);
     let pos = |x: f32, y: f32| pos2(r.left() + x * r.width(), r.top() + y * r.height());
-    match tema {
-        "hujan" => {
-            for i in 0..90 {
-                let s = i as f32;
-                let x = h(s, 1.0);
-                let sp = 0.55 + 0.5 * h(s, 2.0);
-                let y = (h(s, 3.0) + t * sp).rem_euclid(1.1) - 0.05;
-                let a = pos(x, y);
-                let b = pos(x - 0.006, y + 0.035 + 0.02 * h(s, 4.0));
-                p.line_segment([a, b], egui::Stroke::new(1.1, Color32::from_white_alpha((70.0 + 90.0 * h(s, 5.0)) as u8)));
-            }
+    // Rintik musim hujan digambar di atas fase hari apa pun (kecuali tema
+    // perayaan), supaya pagi/siang/sore/malam tetap mengikuti jam.
+    if tema == "hujan" || (musim_hujan() && !matches!(tema, "kembang" | "ramadan" | "merdeka")) {
+        for i in 0..90 {
+            let s = i as f32;
+            let x = h(s, 1.0);
+            let sp = 0.55 + 0.5 * h(s, 2.0);
+            let y = (h(s, 3.0) + t * sp).rem_euclid(1.1) - 0.05;
+            let a = pos(x, y);
+            let b = pos(x - 0.006, y + 0.035 + 0.02 * h(s, 4.0));
+            p.line_segment([a, b], egui::Stroke::new(1.1, Color32::from_white_alpha((70.0 + 90.0 * h(s, 5.0)) as u8)));
         }
+    }
+    match tema {
+        "hujan" => {}
         "kembang" => {
             let warna = [0xFF7EB6u32, 0xFFD166, 0x6BE7FF];
             for b in 0..3 {
@@ -388,9 +427,11 @@ fn partikel(p: &Painter, r: Rect, tema: &str, t: f32) {
                 }
             }
         }
-        "pagi" | "senja" | "merdeka" => {
+        "pagi" | "siang" | "senja" | "merdeka" => {
             let (cr, cg, cb): (u8, u8, u8) = if tema == "pagi" {
                 (255, 242, 176)
+            } else if tema == "siang" {
+                (255, 255, 244)
             } else if tema == "senja" {
                 (255, 196, 107)
             } else {
@@ -622,6 +663,9 @@ impl App {
         let c = pal(ui.ctx());
         let r = ui.available_rect_before_wrap();
         ui.painter().rect_filled(r, 0, c.bg);
+        // Periksa ulang tema tiap detik agar pergantian jam berlaku walau
+        // beranda desktop sedang tidak disentuh.
+        ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
         let tex = self.art(ui.ctx(), pilih_tema());
         let atas = Rect::from_min_size(r.min, vec2(r.width(), r.height() * 0.45));
         fill_cover(ui.painter(), atas, 0.0, &tex);
