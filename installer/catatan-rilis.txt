@@ -1,9 +1,3 @@
 Yang baru:
-- Animasi pembuka kini tampil sekitar 2 detik selagi aplikasi dimuat.
-- J/K/L untuk geser cepat maju-mundur (tekan berulang makin cepat, K berhenti), dan V untuk aktif/nonaktifkan klip — klip nonaktif tidak ikut digambar, tidak berbunyi, dan tidak masuk ekspor.
-- Panduan zona aman 9:16 TikTok/Reels di pratinjau, supaya teks dan wajah tidak tertutup tombol aplikasi.
-- Di HP, cubit dua jari untuk zoom timeline, dan tombol Aktif/Nonaktif langsung di toolbar saat klip dipilih.
-- Menu klik-kanan klip di komputer kini lengkap: aktif/nonaktif, balik horizontal/vertikal, dan bekukan gambar.
-- Ikon keyboard di bar atas untuk membuka pengaturan pintasan dengan cepat.
-- Sakelar Proksi/Asli kini ada langsung di bar pemutar, tidak perlu membuka Pengaturan.
-- Panel kiri editor lebih ramping seperti editor pada umumnya.
+- Latar layar pembuka dan beranda kini mengikuti jam: pagi, siang, sore (senja), dan malam. Di musim hujan, rintik digambar di atas fase hari itu, tidak lagi menggantikan langit siang.
+- Zoom timeline kini bisa dicubit dua jari di Windows dan Linux (layar sentuh), sama seperti di HP. Ctrl+roda mouse tetap untuk zoom di posisi kursor, dan tombol +/− kini menunjukkan caranya.
