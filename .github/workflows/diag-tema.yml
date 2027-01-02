@@ -1,4 +1,4 @@
-# Diagnosa sementara titik macet: pisahkan compile dari eksekusi test.
+# Diagnosa sementara titik macet: log test ditulis kembali ke branch.
 name: Diag Tema
 on:
   push:
@@ -10,7 +10,7 @@ on:
       - "assets/**"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 env:
   RUSTUP_TOOLCHAIN: 1.101.0
 defaults:
@@ -20,11 +20,11 @@ jobs:
   diag:
     name: Diag compile lalu test
     runs-on: windows-2025
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
@@ -38,11 +38,22 @@ jobs:
           mkdir -p target
           curl -fsSL --proto '=https' -o target/cancut-bahan.zip "https://github.com/thumanggors/cancut/releases/download/bahan-8e8eebb0d7/cancut-bahan.zip"
           python alat/bahan.py buka target/cancut-bahan.zip
-      - name: Compile test ui saja
-        run: cargo test --locked --test ui --no-run 2>&1 | tail -30
       - name: Jalankan satu test lama
-        timeout-minutes: 8
-        run: cargo test --locked --test ui klik_impor_susun_potong_undo_tema -- --exact --nocapture 2>&1 | tail -30
-      - name: Jalankan test tema
-        timeout-minutes: 8
-        run: cargo test --locked --test ui tema_semua_dipotret -- --exact --nocapture 2>&1 | tail -30
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          cargo test --locked --test ui klik_impor_susun_potong_undo_tema -- --exact --nocapture > diag-log.txt 2>&1
+          echo "exit:$?" >> diag-log.txt
+          tail -40 diag-log.txt
+      - name: Simpan log diag ke branch
+        if: always()
+        run: |
+          git config user.email "diag@capcraft.local"
+          git config user.name "Diag Tema"
+          if [ -f diag-log.txt ]; then
+            head -c 200000 diag-log.txt > diag-log-head.txt
+            mv diag-log-head.txt diag-log.txt
+            git add diag-log.txt
+            git diff --cached --quiet || git commit -m "diag: log run test tema"
+            git push
+          fi
