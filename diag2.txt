@@ -1,0 +1,1 @@
+ cargo check --locked --lib; echo "=== CEK SELESAI ==="; cargo test --locked --lib -- --nocapture; echo "=== UJI SELESAI ==="; cargo check --locked --lib --target aarch64-linux-android; echo "=== CEK ANDROID SELESAI ==="; 
