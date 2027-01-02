@@ -230,8 +230,11 @@ fn hijri(days: i64) -> (i64, u32, u32) {
 /// Perayaan didahulukan; selain itu fase hari selalu mengikuti jam:
 /// pagi 05-11, siang 11-15, sore 15-19, malam 19-05. Musim hujan tidak
 /// menggantikan fase hari, melainkan digambar sebagai rintik di atasnya
-/// (lihat `musim_hujan` dan `partikel`).
+/// (lihat `musim_hujan` dan `tema_anim`).
 pub(crate) fn pilih_tema() -> &'static str {
+    if let Some(t) = super::tema_anim::dipaksa() {
+        return t;
+    }
     let (days, _y, bl, tg, _jam) = waktu_lokal();
     let (_hy, hm, hd) = hijri(days);
     if (bl == 12 && tg >= 24) || (bl == 1 && tg <= 2) {
@@ -251,187 +254,6 @@ pub(crate) fn musim_hujan() -> bool {
     matches!(waktu_lokal().2, 11 | 12 | 1 | 2 | 3)
 }
 
-/// Malam berbintang: langit berbintang, dua lapis bukit, dan pohon pinus.
-fn night(u: f32, v: f32) -> [f32; 3] {
-    let mut c = mix(rgb(0x040A20), mix(rgb(0x142E6C), rgb(0x5B82BD), (v - 0.45) * 2.4), v * 1.7);
-    let glow = (-((u - 0.74).powi(2) * 9.0 + (v - 0.5).powi(2) * 14.0)).exp();
-    c = mix(c, rgb(0xE8B98A), glow * 0.35);
-    // Bintang di kisi acak.
-    let (gx, gy) = ((u * 42.0).floor(), (v * 28.0).floor());
-    let r = |k: f32| ((gx * 12.9898 + gy * 78.233 + k).sin() * 43758.547).rem_euclid(1.0);
-    if r(0.0) > 0.72 && v < 0.6 {
-        let d = ((u * 42.0 - gx - 0.2 - r(1.0) * 0.6).powi(2) + (v * 28.0 - gy - 0.2 - r(2.0) * 0.6).powi(2)).sqrt();
-        c = mix(c, rgb(0xFFFFFF), (0.13 + 0.12 * r(3.0) - d).max(0.0) * 7.0 * (1.0 - v));
-    }
-    let back = 0.60 + 0.05 * (u * 7.0 + 1.0).sin() + 0.025 * (u * 17.0).sin();
-    if v > back {
-        c = mix(rgb(0x5F7DB4), rgb(0x24427E), (v - back) * 5.0);
-    }
-    for (x, y, h) in [(0.06, 0.80, 0.34), (0.15, 0.78, 0.24), (0.23, 0.80, 0.17), (0.80, 0.79, 0.19), (0.89, 0.81, 0.30), (0.97, 0.79, 0.23)] {
-        let k = (y - v) / h;
-        if (0.0..1.0).contains(&k) {
-            // Tajuk bertingkat yang menyempit ke atas.
-            let tier = (k * 5.0).fract();
-            let half = h * 0.26 * (1.0 - k) * (1.0 - 0.45 * tier) + 0.002;
-            let d = (u - x).abs();
-            if d < half {
-                c = mix(rgb(0x0A1A33), rgb(0xBFD2EE), if tier < 0.22 { 0.55 } else { 0.0 });
-            }
-        }
-    }
-    let front = 0.79 + 0.03 * (u * 5.0 + 2.2).sin();
-    if v > front {
-        c = mix(rgb(0x9DB4D8), rgb(0x46648F), (v - front) * 5.5);
-    }
-    c
-}
-
-/// Pagi tropis: langit cerah, matahari, bukit hijau berlapis.
-fn pagi(u: f32, v: f32) -> [f32; 3] {
-    let mut c = mix(rgb(0x6FB7E8), mix(rgb(0xBFE3F5), rgb(0xFFF1CF), (v - 0.4) * 2.2), v * 1.6);
-    let g = (-((u - 0.76).powi(2) * 7.0 + (v - 0.30).powi(2) * 12.0)).exp();
-    c = mix(c, rgb(0xFFE9A8), g * 0.55);
-    let d = ((u - 0.76).powi(2) + (v - 0.30).powi(2)).sqrt();
-    if d < 0.035 {
-        c = mix(c, rgb(0xFFF6D8), (0.035 - d) * 18.0);
-    }
-    let b1 = 0.58 + 0.045 * (u * 6.0 + 0.7).sin() + 0.02 * (u * 13.0).sin();
-    if v > b1 {
-        c = mix(rgb(0x9CC184), rgb(0x6FA85C), (v - b1) * 3.0);
-    }
-    let b2 = 0.74 + 0.03 * (u * 8.0 + 2.4).sin();
-    if v > b2 {
-        c = mix(rgb(0x6FA85C), rgb(0x3E7A3A), (v - b2) * 3.5);
-    }
-    c
-}
-
-/// Siang tropis: langit biru cerah, matahari tinggi, awan tipis, bukit hijau terang.
-fn siang(u: f32, v: f32) -> [f32; 3] {
-    let mut c = mix(rgb(0x2E8FE3), mix(rgb(0x7CC6F5), rgb(0xDBF2FF), (v - 0.35) * 2.0), v * 1.45);
-    let (sx, sy) = (0.30f32, 0.22f32);
-    let g = (-((u - sx).powi(2) * 5.0 + (v - sy).powi(2) * 9.0)).exp();
-    c = mix(c, rgb(0xFFE9A8), g * 0.65);
-    let d = ((u - sx).powi(2) + (v - sy).powi(2)).sqrt();
-    if d < 0.04 {
-        c = mix(c, rgb(0xFFFBEF), (0.04 - d) * 20.0);
-    }
-    // Awan tipis berlapis dekat puncak langit.
-    let awan = 0.5 + 0.5 * (u * 13.0 + v * 34.0).sin() * (u * 5.0 - v * 18.0).sin();
-    if v < 0.30 {
-        c = mix(c, rgb(0xFFFFFF), awan * 0.20 * (0.30 - v) * 3.3);
-    }
-    let b1 = 0.62 + 0.04 * (u * 6.0 + 1.6).sin() + 0.018 * (u * 13.0).sin();
-    if v > b1 {
-        c = mix(rgb(0x90CC74), rgb(0x6CAB4D), (v - b1) * 3.0);
-    }
-    let b2 = 0.78 + 0.028 * (u * 8.0 + 3.1).sin();
-    if v > b2 {
-        c = mix(rgb(0x6CAB4D), rgb(0x3F7C34), (v - b2) * 3.5);
-    }
-    c
-}
-
-/// Senja pantai: langit keunguan, matahari rendah, laut berkilau.
-fn senja(u: f32, v: f32) -> [f32; 3] {
-    let mut c = mix(rgb(0x24104D), mix(rgb(0x8A4FA8), rgb(0xFF9E64), (v - 0.42) * 2.2), v * 1.5);
-    let (sx, sy) = (0.34f32, 0.60f32);
-    let g = (-((u - sx).powi(2) * 6.0 + (v - sy).powi(2) * 10.0)).exp();
-    c = mix(c, rgb(0xFFB37C), g * 0.5);
-    let d = ((u - sx).powi(2) + (v - sy).powi(2)).sqrt();
-    if d < 0.05 {
-        c = mix(c, rgb(0xFFD9A0), (0.05 - d) * 14.0);
-    }
-    if u < 0.30 && v > 0.62 + 0.04 * (u * 18.0).sin() && v < 0.70 {
-        c = rgb(0x1B2A4A);
-    }
-    if v > 0.68 {
-        c = mix(rgb(0x2C4A73), rgb(0x5E8FB8), (v - 0.68) * 3.0);
-        let s = (u * 140.0).sin() * (v * 60.0).sin();
-        if s > 0.86 && v < 0.92 {
-            c = mix(c, rgb(0xFFFFFF), (s - 0.86) * 3.0);
-        }
-    }
-    c
-}
-
-/// Hujan rintik: langit kelabu, awan bergelombang, bukit basah.
-fn hujan(u: f32, v: f32) -> [f32; 3] {
-    let mut c = mix(rgb(0x46586B), rgb(0x8CA1B4), v * 1.4);
-    let band = 0.5 + 0.5 * (u * 9.0 + v * 24.0).sin();
-    if v < 0.32 {
-        c = mix(c, rgb(0x33404F), band * 0.35 * (0.32 - v) * 3.0);
-    }
-    let b1 = 0.56 + 0.04 * (u * 7.0 + 1.1).sin();
-    if v > b1 {
-        c = mix(rgb(0x5E7A6A), rgb(0x42584B), (v - b1) * 3.0);
-    }
-    let b2 = 0.76 + 0.025 * (u * 10.0 + 3.0).sin();
-    if v > b2 {
-        c = mix(rgb(0x42584B), rgb(0x26312B), (v - b2) * 3.5);
-    }
-    c
-}
-
-/// Malam tahun baru: langit pekat, bintang, siluet kota menyala.
-fn kembang(u: f32, v: f32) -> [f32; 3] {
-    let mut c = mix(rgb(0x02060F), rgb(0x0A1B3D), v * 1.3);
-    let (gx, gy) = ((u * 42.0).floor(), (v * 28.0).floor());
-    let r = |k: f32| ((gx * 12.9898 + gy * 78.233 + k).sin() * 43758.547).rem_euclid(1.0);
-    if r(0.0) > 0.78 && v < 0.66 {
-        let d = ((u * 42.0 - gx - 0.2 - r(1.0) * 0.6).powi(2) + (v * 28.0 - gy - 0.2 - r(2.0) * 0.6).powi(2)).sqrt();
-        c = mix(c, rgb(0xFFFFFF), (0.10 + 0.10 * r(3.0) - d).max(0.0) * 7.0 * (1.0 - v));
-    }
-    let col = (u * 18.0).floor();
-    let hc = |k: f32| ((col * 9.7 + k).sin() * 24634.63).rem_euclid(1.0);
-    let atas_g = 0.78 + 0.13 * hc(1.0);
-    if v > atas_g {
-        c = rgb(0x050A18);
-        let bar = (v * 42.0).floor();
-        let j = ((col * 31.7 + bar * 17.3).sin() * 12543.21).rem_euclid(1.0);
-        if j > 0.72 && (u * 18.0 - col - 0.5).abs() < 0.28 {
-            c = mix(c, rgb(0xFFD98A), 0.8);
-        }
-    }
-    c
-}
-
-/// Ramadan: malam berbintang, sabit, dan lentera di bukit.
-fn ramadan(u: f32, v: f32) -> [f32; 3] {
-    let mut c = night(u, v);
-    let (cx, cy) = (0.74f32, 0.30f32);
-    let d1 = ((u - cx).powi(2) + (v - cy).powi(2)).sqrt();
-    let d2 = ((u - cx - 0.018).powi(2) + (v - cy + 0.012).powi(2)).sqrt();
-    if d1 < 0.052 && d2 > 0.044 {
-        c = mix(c, rgb(0xFFE9B8), 0.9);
-    }
-    c = mix(c, rgb(0xFFD98A), (-(d1 * d1) * 260.0).exp() * 0.20);
-    for (lx, ly) in [(0.14f32, 0.80f32), (0.38, 0.83), (0.62, 0.81), (0.85, 0.82)] {
-        let dl = ((u - lx).powi(2) + (v - ly).powi(2)).sqrt();
-        if dl < 0.012 {
-            c = mix(c, rgb(0xFFCE7A), (0.012 - dl) * 60.0);
-        }
-        c = mix(c, rgb(0xFFB45E), (-(dl * dl) * 900.0).exp() * 0.35);
-    }
-    c
-}
-
-/// Kemerdekaan: langit senja merah dengan bukit putih di depan.
-fn merdeka(u: f32, v: f32) -> [f32; 3] {
-    let mut c = mix(rgb(0x5E0A18), mix(rgb(0xC1272D), rgb(0xFF8A3D), (v - 0.35) * 2.0), v * 1.5);
-    let g = (-((u - 0.72).powi(2) * 6.0 + (v - 0.34).powi(2) * 11.0)).exp();
-    c = mix(c, rgb(0xFFC46B), g * 0.5);
-    let b1 = 0.60 + 0.05 * (u * 6.0 + 0.4).sin();
-    if v > b1 {
-        c = mix(rgb(0x8A4A3A), rgb(0x6E352B), (v - b1) * 3.0);
-    }
-    let b2 = 0.74 + 0.03 * (u * 8.0 + 2.0).sin();
-    if v > b2 {
-        c = mix(rgb(0xFFFFFF), rgb(0xD9DEE6), (v - b2) * 3.0);
-    }
-    c
-}
-
 /// Gambar latar yang dibuat sekali lalu disimpan.
 fn paint(key: &str) -> egui::ColorImage {
     let make = |w: usize, h: usize, f: &dyn Fn(f32, f32) -> [f32; 3]| {
@@ -444,14 +266,6 @@ fn paint(key: &str) -> egui::ColorImage {
         egui::ColorImage::new([w, h], px)
     };
     match key {
-        "malam" => make(720, 420, &night),
-        "pagi" => make(720, 420, &pagi),
-        "siang" => make(720, 420, &siang),
-        "senja" => make(720, 420, &senja),
-        "hujan" => make(720, 420, &hujan),
-        "kembang" => make(720, 420, &kembang),
-        "ramadan" => make(720, 420, &ramadan),
-        "merdeka" => make(720, 420, &merdeka),
         "spanduk" => make(256, 48, &|u, v| blend(&[(0.0, 0.2, 0x74DBE0), (0.22, 0.9, 0x43D2E4), (0.45, 1.1, 0x00B2DE), (0.56, -0.1, 0x9CCFD8), (0.75, 0.9, 0x22B8D2), (0.86, 0.6, 0x35C3BF), (1.0, 0.3, 0x18A6CC)], u, v)),
         "agent" => make(96, 48, &|u, v| blend(&[(0.0, 0.0, 0x0A6470), (0.5, 0.4, 0x0C7F8E), (1.0, 1.0, 0x0A4A57), (0.1, 1.0, 0x0F7482)], u, v)),
         "masuk" => make(128, 8, &|u, v| blend(&[(0.0, 0.5, 0xF7D6F7), (0.45, 0.5, 0xA9EFFB), (0.75, 0.5, 0x5CEBF5), (1.0, 0.5, 0x7DF5CE)], u, v)),
@@ -459,86 +273,6 @@ fn paint(key: &str) -> egui::ColorImage {
         name => {
             let [a, b] = TOOLS[tool(name)].tint;
             make(64, 32, &|u, v| mix(rgb(a), rgb(b), u * 0.7 + v * 0.3 + 0.12 * (u * 5.0 + v * 3.0).sin()))
-        }
-    }
-}
-
-/// Partikel hidup di atas latar sesuai tema: hujan, bintang berkelip,
-/// cahaya melayang, kembang api. Pola gugus partikel di layer painter
-/// mengikuti contoh bebas: egui-snow (MIT, TicClick/egui-snow),
-/// egui-screensaver-starfield (MIT/Apache-2.0, cecton), dan glow
-/// partikel egui-elements (MIT) — ditulis ulang dalam gaya kode ini.
-fn partikel(p: &Painter, r: Rect, tema: &str, t: f32) {
-    let h = |a: f32, b: f32| ((a * 12.9898 + b * 78.233).sin() * 43758.547).rem_euclid(1.0);
-    let pos = |x: f32, y: f32| pos2(r.left() + x * r.width(), r.top() + y * r.height());
-    // Rintik musim hujan digambar di atas fase hari apa pun (kecuali tema
-    // perayaan), supaya pagi/siang/sore/malam tetap mengikuti jam.
-    if tema == "hujan" || (musim_hujan() && !matches!(tema, "kembang" | "ramadan" | "merdeka")) {
-        for i in 0..90 {
-            let s = i as f32;
-            let x = h(s, 1.0);
-            let sp = 0.55 + 0.5 * h(s, 2.0);
-            let y = (h(s, 3.0) + t * sp).rem_euclid(1.1) - 0.05;
-            let a = pos(x, y);
-            let b = pos(x - 0.006, y + 0.035 + 0.02 * h(s, 4.0));
-            p.line_segment([a, b], egui::Stroke::new(1.1, Color32::from_white_alpha((70.0 + 90.0 * h(s, 5.0)) as u8)));
-        }
-    }
-    match tema {
-        "hujan" => {}
-        "kembang" => {
-            let warna = [0xFF7EB6u32, 0xFFD166, 0x6BE7FF];
-            for b in 0..3 {
-                let bf = b as f32;
-                let l = (t / 3.6 + bf * 0.37).fract();
-                let bx = 0.18 + 0.64 * h(bf, 7.0);
-                let by = 0.16 + 0.30 * h(bf, 8.0);
-                let col = color(warna[b]);
-                if l < 0.30 {
-                    let yy = 0.82 - (0.82 - by) * (l / 0.30);
-                    p.circle_filled(pos(bx, yy), 2.0, col);
-                } else {
-                    let k = (l - 0.30) / 0.45;
-                    if k < 1.0 {
-                        for j in 0..18 {
-                            let jf = j as f32;
-                            let ang = jf * 2.39996 + h(bf, 9.0) * 6.28;
-                            let jauh = (0.05 + 0.06 * h(jf + bf * 13.0, 10.0)) * (1.0 - (1.0 - k).powi(2));
-                            let al = ((1.0 - k) * 230.0) as u8;
-                            p.circle_filled(pos(bx + ang.cos() * jauh * 1.4, by + ang.sin() * jauh), 1.6, Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), al));
-                        }
-                    }
-                }
-            }
-        }
-        "pagi" | "siang" | "senja" | "merdeka" => {
-            let (cr, cg, cb): (u8, u8, u8) = if tema == "pagi" {
-                (255, 242, 176)
-            } else if tema == "siang" {
-                (255, 255, 244)
-            } else if tema == "senja" {
-                (255, 196, 107)
-            } else {
-                (255, 255, 255)
-            };
-            for i in 0..24 {
-                let s = i as f32;
-                let x = (h(s, 11.0) + 0.012 * (t * 0.4 + s).sin()).rem_euclid(1.0);
-                let y = (h(s, 12.0) + 0.020 * (t * 0.3 + s * 1.7).sin()).rem_euclid(1.0);
-                let tw = 0.5 + 0.5 * (t * 1.4 + s * 2.1).sin();
-                p.circle_filled(pos(x, y), 3.2, Color32::from_rgba_unmultiplied(cr, cg, cb, (60.0 * tw) as u8));
-                p.circle_filled(pos(x, y), 1.3, Color32::from_rgba_unmultiplied(cr, cg, cb, (200.0 * tw) as u8));
-            }
-        }
-        _ => {
-            // Malam & Ramadan: bintang berkelip pelan.
-            for i in 0..36 {
-                let s = i as f32;
-                let x = h(s, 21.0);
-                let y = h(s, 22.0) * 0.55;
-                let tw = 0.35 + 0.65 * (0.5 + 0.5 * (t * 1.2 + s * 2.7).sin());
-                p.circle_filled(pos(x, y), 1.2, Color32::from_white_alpha((200.0 * tw) as u8));
-            }
         }
     }
 }
@@ -747,12 +481,12 @@ impl App {
         let c = pal(ui.ctx());
         let r = ui.available_rect_before_wrap();
         ui.painter().rect_filled(r, 0, c.bg);
-        // Periksa ulang tema tiap detik agar pergantian jam berlaku walau
-        // beranda desktop sedang tidak disentuh.
-        ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
-        let tex = self.art(ui.ctx(), pilih_tema());
+        // Animasi tema berjalan (80 ms selaras frame pratinjau) dan tema
+        // diperiksa ulang tiap frame, jadi pergantian jam langsung berlaku.
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(80));
         let atas = Rect::from_min_size(r.min, vec2(r.width(), r.height() * 0.45));
-        fill_cover(ui.painter(), atas, 0.0, &tex);
+        let t = ui.input(|i| i.time);
+        self.gambar_tema(ui.ctx(), ui.painter(), atas, pilih_tema(), t);
         fade(ui.painter(), atas, Color32::TRANSPARENT, c.bg);
     }
     pub(crate) fn front(&mut self, ui: &mut egui::Ui) {
@@ -916,7 +650,6 @@ impl App {
     pub(crate) fn front_phone(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         let tema = pilih_tema();
-        let sky = self.art(ui.ctx(), tema);
         let glass = self.art(ui.ctx(), "kaca");
         let screen = ui.ctx().viewport_rect();
         // Pemandangannya sampai ke balik bilah status.
@@ -930,9 +663,9 @@ impl App {
             p.set_clip_rect(Rect::from_min_max(screen.min, pos2(screen.right(), bottom)));
             let scene = Rect::from_min_size(pos2(o.x, o.y - over), vec2(w, 214.0 + over));
             let blue = color(0x2B5CA3);
-            fill_cover(&p, scene, 0.0, &sky);
-            partikel(&p, scene, tema, ui.input(|i| i.time) as f32);
-            ui.ctx().request_repaint_after(std::time::Duration::from_millis(50));
+            let t = ui.input(|i| i.time);
+            self.gambar_tema(ui.ctx(), &p, scene, tema, t);
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(80));
             fade(&p, Rect::from_min_max(pos2(o.x, scene.bottom() - 70.0), scene.max), Color32::TRANSPARENT, blue);
             fade(&p, Rect::from_min_size(scene.left_bottom(), vec2(w, 70.0)), blue, blue);
             fade(&p, Rect::from_min_size(scene.left_bottom() + vec2(0.0, 69.0), vec2(w, 170.0)), blue, c.panel);

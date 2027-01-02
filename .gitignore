@@ -5,3 +5,8 @@
 # Kunci rilis: jangan pernah diunggah.
 /rahasia/
 __pycache__/
+# Pratinjau tema, dokumen tampilan, dan hasil pencarian gambar.
+/preview-tema/
+/preview-tema-v2/
+/image-search/
+/CapCraft-Preview-Tampilan.pdf

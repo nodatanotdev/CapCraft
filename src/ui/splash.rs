@@ -3,7 +3,6 @@
 //! Layar ini adalah layar loading — tidak ada tombol lewati; tiga
 //! langkah yang ditunda dari `App::new` dijalankan di sini satu per
 //! frame, dan animasi tidak pernah selesai sebelum langkah itu beres.
-use super::home::fill_cover;
 use super::theme::pal;
 use super::App;
 use eframe::egui::{self, Align2, Color32, FontFamily, FontId, Mesh, Rect, pos2, vec2};
@@ -114,8 +113,8 @@ impl App {
             ((16, 32, 48), 80.0)
         };
         // Pemandangan tema musim di belakang, dilapisi gradien pengaman.
-        let tex = self.art(ctx, super::awal::pilih_tema());
-        fill_cover(p, rect, 0.0, &tex);
+        let t = ctx.input(|i| i.time);
+        self.gambar_tema(ctx, p, rect, super::awal::pilih_tema(), t);
         let (oa, ob): (f32, f32) = if dark { (150.0, 95.0) } else { (205.0, 175.0) };
         let ca = if dark {
             Color32::from_rgba_unmultiplied(4, 10, 24, (oa * a) as u8)

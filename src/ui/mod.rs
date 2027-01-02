@@ -19,6 +19,7 @@ mod rias;
 mod shortcuts;
 mod splash;
 mod suara;
+pub mod tema_anim;
 pub mod theme;
 mod timeline;
 mod updates;

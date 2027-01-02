@@ -1345,3 +1345,29 @@ fn panel_baru_dan_ekspor_suara() {
     h.run_steps(3);
     shot(&mut h, "112-perkecil");
 }
+
+/// Kedelapan tema beranimasi dipotret di desktop dan HP untuk ditelaah
+/// terhadap pratinjau GIF yang disetujui. Tema dipaksa lewat
+/// `tema_anim::paksa_tema` agar tanggal/jam CI tidak berpengaruh.
+#[test]
+fn tema_semua_dipotret() {
+    let d = fresh("tema");
+    let semua = ["pagi", "siang", "senja", "malam", "kembang", "ramadan", "merdeka", "hujan"];
+    capcraft::ui::tema_anim::paksa_tema(Some("pagi"));
+    let mut h = start(&d);
+    until(&mut h, "beranda tema", |h| h.query_by_label("Buat proyek").is_some());
+    for nama in semua {
+        capcraft::ui::tema_anim::paksa_tema(Some(nama));
+        h.run_steps(6);
+        shot(&mut h, &format!("tema-{nama}-desktop"));
+    }
+    capcraft::ui::tema_anim::paksa_tema(Some("pagi"));
+    let mut hp = start_sized(&d.join("hp"), vec2(412.0, 892.0), Account::with(Server::at("http://127.0.0.1:9"), "", |_| Ok(())));
+    until(&mut hp, "awal hp tema", |h| h.query_by_label("Video baru").is_some());
+    for nama in semua {
+        capcraft::ui::tema_anim::paksa_tema(Some(nama));
+        hp.run_steps(6);
+        shot(&mut hp, &format!("tema-{nama}-hp"));
+    }
+    capcraft::ui::tema_anim::paksa_tema(None);
+}
