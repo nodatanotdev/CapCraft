@@ -42,6 +42,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f diag-linux.txt
           git commit -m "Diag linux (sementara)" || exit 0
+          git pull --rebase origin arena/1ced13a0-capcraft
           git push
   diag-android:
     name: Diag Android
@@ -73,4 +74,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f diag-android.txt
           git commit -m "Diag android (sementara)" || exit 0
+          git pull --rebase origin arena/1ced13a0-capcraft
           git push

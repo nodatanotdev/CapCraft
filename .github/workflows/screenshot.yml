@@ -95,6 +95,11 @@ jobs:
           S="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
           yes | "$S" --licenses > /dev/null || true
           "$S" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+      - name: Bahan
+        run: |
+          mkdir -p target
+          curl -fsSL --proto '=https' -o target/cancut-bahan.zip "https://github.com/thumanggors/cancut/releases/download/bahan-8e8eebb0d7/cancut-bahan.zip"
+          python alat/bahan.py buka target/cancut-bahan.zip
       - name: Kompilasi Rust Android
         run: |
           NDK="$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin"
