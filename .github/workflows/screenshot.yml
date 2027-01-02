@@ -43,6 +43,9 @@ jobs:
           mkdir -p target
           curl -fsSL --proto '=https' -o target/cancut-bahan.zip "https://github.com/thumanggors/cancut/releases/download/bahan-8e8eebb0d7/cancut-bahan.zip"
           python alat/bahan.py buka target/cancut-bahan.zip
+      - name: Uji unit (lib)
+        timeout-minutes: 20
+        run: cargo test --locked --lib -- --nocapture
       - name: Potret tema beranimasi per jam
         continue-on-error: true
         timeout-minutes: 20
@@ -69,3 +72,65 @@ jobs:
           name: screenshot-ui
           path: target/tmp/ui/*.png
           if-no-files-found: warn
+
+  periksa-android:
+    name: Periksa Android (Rust + Java)
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/android-check
+          key: periksa-android-${{ hashFiles('Cargo.lock') }}
+          restore-keys: periksa-android-
+      - name: Rust dan SDK
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup target add aarch64-linux-android
+          S="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
+          yes | "$S" --licenses > /dev/null || true
+          "$S" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+      - name: Kompilasi Rust Android
+        env:
+          CC_aarch64_linux_android: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android35-clang.cmd
+          CXX_aarch64_linux_android: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android35-clang++.cmd
+        run: cargo check --locked --lib --target aarch64-linux-android --target-dir target/android-check
+      - name: Kompilasi Java
+        run: |
+          mkdir -p target/android-check/kelas
+          JAVAC="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin/javac.exe"
+          "$JAVAC" -nowarn -Xlint:-options --release 17 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -encoding utf8 -d target/android-check/kelas android/java/id/capcraft/app/*.java
+  periksa-linux:
+    name: Periksa Linux (kompilasi + uji unit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: periksa-linux-${{ hashFiles('Cargo.lock') }}
+          restore-keys: periksa-linux-
+      - name: Dependensi sistem
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libasound2-dev libgl1-mesa-dev libegl1-mesa-dev \
+            libssl-dev cmake
+      - name: Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Kompilasi dan uji unit
+        run: |
+          cargo check --locked --lib
+          cargo test --locked --lib -- --nocapture

@@ -7,6 +7,7 @@ pub mod commands;
 pub mod compositor;
 pub mod derive;
 pub mod export;
+pub mod kemampuan;
 pub mod figure;
 pub mod llm;
 pub mod look;

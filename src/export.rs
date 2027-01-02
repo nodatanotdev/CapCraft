@@ -118,25 +118,51 @@ pub fn engines(codec: Codec) -> Vec<Engine> {
     all[(codec == Codec::Hevc) as usize].clone()
 }
 
-fn nomor_engine(e: Engine) -> u8 {
-    match e {
-        Engine::Nvenc => 0,
-        Engine::Amf => 1,
-        Engine::MediaCodec => 2,
-        Engine::Cpu => 3,
-    }
+fn kunci_uji(e: Engine, codec: Codec, fps: u32, w: u32, h: u32) -> String {
+    format!(
+        "{}|{}|{}x{}@{}|{}|{}",
+        e.label(),
+        match codec {
+            Codec::H264 => "h264",
+            Codec::Hevc => "hevc",
+        },
+        w,
+        h,
+        fps,
+        crate::kemampuan::id_perangkat(),
+        env!("CARGO_PKG_VERSION")
+    )
+}
+
+fn uji_map() -> &'static Mutex<HashMap<String, bool>> {
+    static C: OnceLock<Mutex<HashMap<String, bool>>> = OnceLock::new();
+    C.get_or_init(|| {
+        let mut m = HashMap::new();
+        let f = crate::sistem::data_dir().join("log").join("kemampuan.txt");
+        if let Ok(s) = std::fs::read_to_string(&f) {
+            for baris in s.lines() {
+                if let Some((k, v)) = baris.rsplit_once('=') {
+                    m.insert(k.to_string(), v == "1");
+                }
+            }
+        }
+        Mutex::new(m)
+    })
+}
+
+/// Hasil uji terdahulu untuk kombinasi ini, bila ada (tanpa menjalankan uji baru).
+pub fn hasil_uji(e: Engine, codec: Codec, fps: u32, w: u32, h: u32) -> Option<bool> {
+    uji_map().lock().unwrap().get(&kunci_uji(e, codec, fps, w, h)).copied()
 }
 
 /// Uji satu encoder sungguhan pada ukuran dan FPS target yang sebenarnya.
 /// Probe kecil di `engines()` hanya untuk daftar pilihan; encoder yang lolos di
 /// 640x360 bisa saja menolak atau menggantung di ukuran target, jadi keputusan
-/// terakhir memakai uji ini. Hasil disimpan per kombinasi selama aplikasi berjalan.
+/// terakhir memakai uji ini. Hasil disimpan per kombinasi (termasuk ke disk,
+/// per perangkat dan per versi aplikasi).
 pub fn uji_target(e: Engine, s: &Settings, w: u32, h: u32) -> bool {
-    static C: OnceLock<Mutex<HashMap<(u8, bool, u32, u32, u32), bool>>> = OnceLock::new();
-    let kunci = (nomor_engine(e), s.codec == Codec::Hevc, w, h, s.fps);
-    let map = C.get_or_init(|| Mutex::new(HashMap::new()));
-    if let Some(v) = map.lock().unwrap().get(&kunci) {
-        return *v;
+    if let Some(v) = hasil_uji(e, s.codec, s.fps, w, h) {
+        return v;
     }
     let ok = (|| {
         let mut t = tool("ffmpeg").ok()?;
@@ -148,7 +174,14 @@ pub fn uji_target(e: Engine, s: &Settings, w: u32, h: u32) -> bool {
         Some(ended(&mut c, Duration::from_secs(20)))
     })()
     .unwrap_or(false);
-    map.lock().unwrap().insert(kunci, ok);
+    let kunci = kunci_uji(e, s.codec, s.fps, w, h);
+    uji_map().lock().unwrap().insert(kunci.clone(), ok);
+    let dir = crate::sistem::data_dir().join("log");
+    if std::fs::create_dir_all(&dir).is_ok() {
+        if let Ok(mut g) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("kemampuan.txt")) {
+            let _ = writeln!(g, "{kunci}={}", ok as u8);
+        }
+    }
     ok
 }
 
@@ -580,14 +613,26 @@ fn run_dalam(p: &Project, lib: &Arc<Library>, s: &Settings, pr: &Progress) -> Re
     if s.codec == Codec::H264 && w.max(h) > 4096 {
         order.retain(|e| *e == Engine::Cpu);
     }
-    // Uji tiap encoder pada ukuran/FPS target. Yang gagal dilewati sekarang —
-    // bukan setelah pengguna menunggu bermenit-menit di 0%.
+    // Uji tiap encoder pada ukuran/FPS target. Yang menurut API perangkat berada
+    // di luar batas dilewati sekarang; yang gagal uji dilewati setelah uji singkat.
     pr.stage("Menguji encoder pada ukuran target");
+    let mut notes = vec![];
+    let mut jalan: Vec<Engine> = vec![];
+    for e in &order {
+        match crate::kemampuan::nilai(*e, s.codec, s.fps, w, h) {
+            crate::kemampuan::Nilai { status: crate::kemampuan::Status::TidakDidukung, pesan } => {
+                notes.push(format!("{} dilewati: {}", e.label(), pesan.unwrap_or_else(|| "di luar batas encoder perangkat".to_string())));
+            }
+            _ => jalan.push(*e),
+        }
+    }
+    if jalan.is_empty() {
+        bail!("Tidak ada pengolah yang bisa dipakai pada ukuran ini di perangkat ini. {}", notes.join("; "));
+    }
     let dites: Vec<(Engine, bool)> = std::thread::scope(|sc| {
-        let h: Vec<_> = order.iter().map(|&e| (e, sc.spawn(move || uji_target(e, s, w, h)))).collect();
+        let h: Vec<_> = jalan.iter().map(|&e| (e, sc.spawn(move || uji_target(e, s, w, h)))).collect();
         h.into_iter().map(|(e, h)| (e, h.join().unwrap_or(false))).collect()
     });
-    let mut notes = vec![];
     let lulus: Vec<Engine> = dites.iter().filter(|(_, ok)| *ok).map(|(e, _)| *e).collect();
     if !lulus.is_empty() {
         for (e, ok) in &dites {

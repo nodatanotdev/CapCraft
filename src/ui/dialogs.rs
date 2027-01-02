@@ -49,11 +49,13 @@ pub struct ExportUi {
     captions: Option<&'static str>,
     /// Encoder yang tersedia; diisi dari latar karena perlu dicoba dulu.
     found: Arc<Mutex<Option<[Vec<Engine>; 2]>>>,
+    /// Hasil uji kombinasi di perangkat ("menguji" saat berjalan).
+    dites: Arc<std::sync::Mutex<Option<String>>>,
     run: Option<Running>,
 }
 impl Default for ExportUi {
     fn default() -> Self {
-        ExportUi { open: false, short: 1080, fps: 30, codec: Codec::H264, engine: None, kbps: 12000, custom: false, path: PathBuf::new(), mov: false, video: true, sound: None, sound_kbps: 256, captions: None, found: Default::default(), run: None }
+        ExportUi { open: false, short: 1080, fps: 30, codec: Codec::H264, engine: None, kbps: 12000, custom: false, path: PathBuf::new(), mov: false, video: true, sound: None, sound_kbps: 256, captions: None, found: Default::default(), dites: Default::default(), run: None }
     }
 }
 impl ExportUi {
@@ -245,12 +247,27 @@ impl App {
                 super::theme::reveal(ui);
                 ui.checkbox(&mut x.video, bold("Ekspor video"));
                 if x.video {
+                    // Pengolah yang dipakai menilai kemampuan: pilihan pengguna, atau yang pertama tersedia.
+                    let eng_evaluasi = x.engine.or_else(|| x.found.lock().unwrap().as_ref().and_then(|f| f[(x.codec == Codec::Hevc) as usize].first().copied())).unwrap_or(if crate::sistem::PONSEL { Engine::MediaCodec } else { Engine::Cpu });
                     egui::Grid::new("atur-ekspor").num_columns(2).spacing([16.0, 10.0]).show(ui, |ui| {
                         ui.label("Resolusi");
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             for (s, l) in SIZES {
-                                ui.selectable_value(&mut x.short, s, l);
+                                let (bw, bh) = canvas(&self.p, s);
+                                let n = crate::kemampuan::nilai(eng_evaluasi, x.codec, x.fps, bw, bh);
+                                let label = format!("{l}{}", n.lambang());
+                                if n.terhalang() {
+                                    let r = ui.add_enabled(false, egui::Button::new(label));
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_disabled_hover_text(pesan.clone());
+                                    }
+                                } else {
+                                    let r = ui.selectable_value(&mut x.short, s, label);
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_hover_text(pesan.clone());
+                                    }
+                                }
                             }
                         });
                         ui.end_row();
@@ -260,8 +277,21 @@ impl App {
                         ui.end_row();
                         ui.label("FPS");
                         ui.horizontal(|ui| {
+                            let (cw, ch) = canvas(&self.p, x.short);
                             for f in FPS {
-                                ui.selectable_value(&mut x.fps, f, f.to_string());
+                                let n = crate::kemampuan::nilai(eng_evaluasi, x.codec, f, cw, ch);
+                                let label = format!("{f}{}", n.lambang());
+                                if n.terhalang() {
+                                    let r = ui.add_enabled(false, egui::Button::new(label));
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_disabled_hover_text(pesan.clone());
+                                    }
+                                } else {
+                                    let r = ui.selectable_value(&mut x.fps, f, label);
+                                    if let Some(pesan) = &n.pesan {
+                                        r.on_hover_text(pesan.clone());
+                                    }
+                                }
                             }
                         });
                         ui.end_row();
@@ -306,6 +336,46 @@ impl App {
                         });
                         ui.end_row();
                     });
+                    // Peringatan kemampuan perangkat untuk pilihan sekarang, dan uji manual.
+                    {
+                        let (cw, ch) = canvas(&self.p, x.short);
+                        let n = crate::kemampuan::nilai(eng_evaluasi, x.codec, x.fps, cw, ch);
+                        let alt = crate::kemampuan::alternatif(eng_evaluasi, x.codec, &|s| canvas(&self.p, s));
+                        let suffix_alt = |awalan: &str| alt.as_ref().map_or(String::new(), |a| format!(" {awalan} {a}."));
+                        let (teks, warna): (Option<String>, _) = match n.status {
+                            crate::kemampuan::Status::DidukungApi => (Some("Kombinasi ini dilaporkan didukung perangkat, tetapi belum teruji di sini. Uji singkat akan dijalankan sebelum ekspor mulai.".to_string()), c.dim),
+                            crate::kemampuan::Status::Berisiko => (n.pesan.clone(), egui::Color32::from_rgb(0xD9903A)),
+                            crate::kemampuan::Status::GagalUji => (Some(format!("{}{}", n.pesan.clone().unwrap_or_default(), suffix_alt("Alternatif terverifikasi:"))), c.danger),
+                            crate::kemampuan::Status::TidakDidukung => (Some(format!("{}{}", n.pesan.clone().unwrap_or_default(), suffix_alt("Alternatif:"))), c.danger),
+                            crate::kemampuan::Status::TidakDiketahui if crate::sistem::PONSEL => (Some("Kemampuan pengolah ini belum terbaca di perangkat ini. Uji singkat akan dijalankan sebelum ekspor mulai.".to_string()), c.dim),
+                            _ => (None, c.dim),
+                        };
+                        if let Some(t) = teks {
+                            ui.label(RichText::new(t).color(warna));
+                        }
+                        if crate::sistem::PONSEL {
+                            let status_uji = x.dites.lock().unwrap().clone();
+                            let sibuk = status_uji.as_deref() == Some("menguji");
+                            ui.horizontal(|ui| {
+                                if ui.add_enabled(!sibuk, egui::Button::new(if sibuk { "Menguji…" } else { "Uji kombinasi ini di perangkat" })).clicked() {
+                                    let s2 = x.settings();
+                                    let dites2 = x.dites.clone();
+                                    let ctx2 = ui.ctx().clone();
+                                    *x.dites.lock().unwrap() = Some("menguji".to_string());
+                                    std::thread::spawn(move || {
+                                        let ok = crate::export::uji_target(eng_evaluasi, &s2, cw, ch);
+                                        *dites2.lock().unwrap() = Some(if ok { "Uji berhasil ✓ — kombinasi ini terverifikasi di perangkat ini.".to_string() } else { "Uji gagal ✕ — kombinasi ini tidak lolos di perangkat ini; ekspor akan melewatinya.".to_string() });
+                                        ctx2.request_repaint();
+                                    });
+                                }
+                                if let Some(msg) = &status_uji {
+                                    if msg != "menguji" {
+                                        ui.label(RichText::new(msg.clone()).color(c.dim).small());
+                                    }
+                                }
+                            });
+                        }
+                    }
                 }
                 ui.separator();
                 let mut on = x.sound.is_some();

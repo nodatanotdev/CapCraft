@@ -145,6 +145,79 @@ pub fn free_bytes(dir: &Path) -> Option<u64> {
     (unsafe { libc::statvfs(p.as_ptr(), &mut s) } == 0).then(|| s.f_bavail as u64 * s.f_frsize as u64)
 }
 
+// ---------- Kemampuan encoder perangkat (MediaCodecList lewat Java) ----------
+
+pub struct EncoderInfo {
+    pub nama: String,
+    pub hevc: bool,
+    pub maks_w: u32,
+    pub maks_h: u32,
+    pub br_min: u32,
+    pub br_max: u32,
+}
+
+pub struct PerangkatInfo {
+    pub ram: u64,
+    pub build: String,
+    pub encoders: Vec<EncoderInfo>,
+}
+
+/// Baca kemampuan encoder perangkat sekali, lalu simpan selama aplikasi berjalan.
+/// None bila Java belum siap atau jawaban tidak bisa diurai (diperlakukan "tidak diketahui").
+pub fn perangkat() -> Option<PerangkatInfo> {
+    fn salin(i: &PerangkatInfo) -> PerangkatInfo {
+        PerangkatInfo {
+            ram: i.ram,
+            build: i.build.clone(),
+            encoders: i.encoders.iter().map(|e| EncoderInfo { nama: e.nama.clone(), hevc: e.hevc, maks_w: e.maks_w, maks_h: e.maks_h, br_min: e.br_min, br_max: e.br_max }).collect(),
+        }
+    }
+    static C: Mutex<Option<PerangkatInfo>> = Mutex::new(None);
+    let mut g = C.lock().unwrap();
+    if g.is_none() {
+        let mut info = PerangkatInfo { ram: 0, build: String::new(), encoders: vec![] };
+        if let Ok(s) = minta("kemampuan", "", "") {
+            for baris in s.lines() {
+                let f: Vec<&str> = baris.split(';').collect();
+                match f.first().copied() {
+                    Some("ram") if f.len() >= 2 => info.ram = f[1].trim().parse().unwrap_or(0),
+                    Some("build") => info.build = f[1..].join(";"),
+                    Some("enc") if f.len() >= 7 => {
+                        let ambil = |i: usize| f[i].trim().parse().unwrap_or(0);
+                        info.encoders.push(EncoderInfo { hevc: f[1] == "video/hevc", nama: f[2].trim().to_string(), maks_w: ambil(3), maks_h: ambil(4), br_min: ambil(5), br_max: ambil(6) });
+                    }
+                    _ => {}
+                }
+            }
+        }
+        // Jawaban kosong berarti Java belum siap; jangan dikunci, coba lain kali.
+        if info.ram == 0 && info.encoders.is_empty() {
+            return None;
+        }
+        *g = Some(info);
+    }
+    g.as_ref().map(salin)
+}
+
+/// Rentang FPS yang dilaporkan encoder untuk ukuran persis (0;0 bila ukuran tidak didukung).
+pub fn fpsmaks(hevc: bool, nama: &str, w: u32, h: u32) -> (f32, f32) {
+    use std::collections::HashMap;
+    static C: OnceLock<Mutex<HashMap<(bool, String, u32, u32), (f32, f32)>>> = OnceLock::new();
+    let kunci = (hevc, nama.to_string(), w, h);
+    let map = C.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some(v) = map.lock().unwrap().get(&kunci) {
+        return *v;
+    }
+    let mime = if hevc { "video/hevc" } else { "video/avc" };
+    let jawab = minta("fpsmaks", &format!("{mime}|{nama}|{w}x{h}"), "").unwrap_or_default();
+    let mut it = jawab.split(';');
+    let lo: f32 = it.next().and_then(|x| x.trim().parse().ok()).unwrap_or(0.0);
+    let hi: f32 = it.next().and_then(|x| x.trim().parse().ok()).unwrap_or(0.0);
+    let r = (lo, hi);
+    map.lock().unwrap().insert(kunci, r);
+    r
+}
+
 // ---------- Folder ----------
 
 pub fn data_dir() -> PathBuf {
