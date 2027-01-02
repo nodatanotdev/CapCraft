@@ -1358,27 +1358,29 @@ fn panel_baru_dan_ekspor_suara() {
 fn tema_semua_dipotret() {
     let d = fresh("tema");
     let semua = ["pagi", "siang", "senja", "malam", "kembang", "ramadan", "merdeka", "hujan"];
-    let mut berhasil = 0;
-    let mut potret = |h: &mut H, nama: &str, jenis: &str| {
+    let potret = |h: &mut H, nama: &str, jenis: &str| -> bool {
         let berkas = format!("tema-{nama}-{jenis}");
         // Render offscreen di VM lambat kadang gagal sekali lalu pulih;
         // coba lagi beberapa kali sebelum menyerah pada potret ini.
         for _ in 0..3 {
             h.run_steps(3);
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| shot(h, &berkas))).is_ok() {
-                berhasil += 1;
-                return;
+                return true;
             }
         }
         eprintln!("potret {berkas} gagal setelah 3 percobaan, lanjut ke tema berikutnya");
+        false
     };
+    let mut berhasil = 0;
     capcraft::ui::tema_anim::paksa_tema(Some("pagi"));
     let mut h = start_sized(&d, vec2(1024.0, 640.0), Account::with(Server::at("http://127.0.0.1:9"), "", |_| Ok(())));
     until(&mut h, "beranda tema", |h| h.query_by_label("Buat proyek").is_some());
     for nama in semua {
         capcraft::ui::tema_anim::paksa_tema(Some(nama));
         h.run_steps(6);
-        potret(&mut h, nama, "desktop");
+        if potret(&mut h, nama, "desktop") {
+            berhasil += 1;
+        }
     }
     eprintln!("tema desktop: {berhasil}/8 potret berhasil");
     capcraft::ui::tema_anim::paksa_tema(Some("pagi"));
@@ -1387,7 +1389,9 @@ fn tema_semua_dipotret() {
     for nama in semua {
         capcraft::ui::tema_anim::paksa_tema(Some(nama));
         hp.run_steps(6);
-        potret(&mut hp, nama, "hp");
+        if potret(&mut hp, nama, "hp") {
+            berhasil += 1;
+        }
     }
     eprintln!("tema total: {berhasil}/16 potret berhasil");
     capcraft::ui::tema_anim::paksa_tema(None);
