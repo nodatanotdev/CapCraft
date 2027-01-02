@@ -1,6 +1,13 @@
 # Diagnosa sementara titik macet: pisahkan compile dari eksekusi test.
 name: Diag Tema
 on:
+  push:
+    branches: [arena/1ced13a0-capcraft]
+    paths:
+      - ".github/workflows/diag-tema.yml"
+      - "src/**"
+      - "tests/**"
+      - "assets/**"
   workflow_dispatch:
 permissions:
   contents: read
