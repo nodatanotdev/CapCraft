@@ -8,6 +8,7 @@ use bytemuck::{Pod, Zeroable};
 use eframe::wgpu::{self, util::DeviceExt};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
+use std::time::{Duration, Instant};
 
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 
@@ -138,6 +139,8 @@ pub struct Compositor {
     pub wait: bool,
     /// Gambar terakhir digambar tanpa efek lanjutan karena belum siap.
     pub pending: bool,
+    /// Penyusunan pustaka efek melewati batas waktu; efek lanjutan dimatikan untuk sesi ini.
+    pub efek_lewat: bool,
     pub layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
     dummy: wgpu::TextureView,
@@ -240,6 +243,7 @@ impl Compositor {
             full: None,
             wait: false,
             pending: false,
+            efek_lewat: false,
             layout,
             sampler,
             slots: HashMap::new(),
@@ -259,6 +263,18 @@ impl Compositor {
     }
     /// GPU tanpa jendela, untuk ekspor dan tes.
     pub fn headless() -> Result<Self> {
+        // Pembuatan adapter/device bisa menggantung pada driver tertentu; beri batas waktu
+        // supaya ekspor gagal dengan pesan yang jelas, bukan diam di 0%.
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(Self::headless_langsung());
+        });
+        match rx.recv_timeout(Duration::from_secs(20)) {
+            Ok(r) => r,
+            Err(_) => Err(anyhow!("GPU tidak bisa dibuat dalam 20 detik — driver grafis tidak merespons")),
+        }
+    }
+    fn headless_langsung() -> Result<Self> {
         let inst = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let ask = |fallback| {
             let o = wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, force_fallback_adapter: fallback, ..Default::default() };
@@ -359,12 +375,28 @@ impl Compositor {
     }
     fn paint(&mut self, items: &[Item], bg: wgpu::Color, target: &wgpu::Texture) {
         use wgpu::TextureUsages as U;
-        let full = items.iter().any(Item::heavy).then(|| {
-            let (wait, f) = (self.wait, self.warm().clone());
-            if wait { Some(f.wait().clone()) } else { f.get().cloned() }
-        });
-        self.pending |= matches!(full, Some(None));
-        let full = full.flatten();
+        let mut full = None;
+        if !self.efek_lewat && items.iter().any(Item::heavy) {
+            let f = self.warm().clone();
+            if self.wait {
+                // Ekspor menunggu pustaka efek, tetapi dengan batas: driver yang macet saat
+                // menyusun shader tidak boleh menahan ekspor selamanya. Lewat batas, efek
+                // lanjutan dimatikan untuk sesi ini dan ekspor lanjut.
+                let t0 = Instant::now();
+                while full.is_none() && t0.elapsed() < Duration::from_secs(20) {
+                    full = f.get().cloned();
+                    if full.is_none() {
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
+                }
+                if full.is_none() {
+                    self.efek_lewat = true;
+                }
+            } else {
+                full = f.get().cloned();
+            }
+        }
+        self.pending |= items.iter().any(Item::heavy) && full.is_none() && !self.efek_lewat;
         let (w, h) = (target.width(), target.height());
         let view = target.create_view(&Default::default());
         let max = self.device.limits().max_texture_dimension_2d;
@@ -610,8 +642,20 @@ impl Compositor {
             wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
         );
         self.queue.submit([enc.finish()]);
-        buf.map_async(wgpu::MapMode::Read, .., |_| {});
-        self.device.poll(wgpu::PollType::wait_indefinitely())?;
+        let (tx, rx) = std::sync::mpsc::channel();
+        buf.map_async(wgpu::MapMode::Read, .., move |r| {
+            let _ = tx.send(r.is_ok());
+        });
+        let t0 = Instant::now();
+        loop {
+            if rx.try_recv().is_ok() {
+                break;
+            }
+            if t0.elapsed() > Duration::from_secs(10) {
+                bail!("GPU tidak mengirim gambar dalam 10 detik");
+            }
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: Some(Duration::from_millis(100)) })?;
+        }
         let m = buf.get_mapped_range(..).map_err(|e| anyhow!("{e}"))?;
         Ok(m.chunks(stride as usize).flat_map(|r| r[..w as usize * 4].iter().copied()).collect())
     }

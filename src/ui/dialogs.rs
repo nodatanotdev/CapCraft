@@ -157,9 +157,19 @@ impl App {
                 let res = r.result.lock().unwrap().clone();
                 let Some(o) = res else {
                     let k = r.progress.fraction();
-                    ui.label(r.progress.stage.lock().unwrap().clone());
-                    ui.add(egui::ProgressBar::new(k).text(format!("{:.0}%", k * 100.0)));
+                    let (tahap, lama) = r.progress.tahap();
                     let (d, t, e) = (r.progress.done.load(Relaxed), r.progress.total.load(Relaxed), r.started.elapsed().as_secs_f64());
+                    // Sebelum frame pertama terkirim, persen memang 0 — tampilkan tahap
+                    // beserta lamanya supaya terlihat tahap mana yang sedang berjalan.
+                    if d == 0 && lama.as_secs() >= 1 {
+                        ui.label(format!("{tahap} · {} detik", lama.as_secs()));
+                    } else {
+                        ui.label(tahap);
+                    }
+                    ui.add(egui::ProgressBar::new(k).text(format!("{:.0}%", k * 100.0)));
+                    if d == 0 && lama.as_secs() > 45 {
+                        ui.label(RichText::new(format!("Tahap ini belum menghasilkan gambar selama {} detik. Ekspor mungkin macet di driver atau encoder perangkat ini. Salin log ekspor untuk dilaporkan, atau batalkan lalu coba pengolah lain.", lama.as_secs())).color(c.danger));
+                    }
                     if d > 10 && x.video {
                         let left = e / d as f64 * (t - d.min(t)) as f64;
                         ui.label(RichText::new(format!("{d} dari {t} frame · sisa sekitar {}", if left < 90.0 { format!("{left:.0} detik") } else { format!("{:.0} menit", left / 60.0) })).color(c.dim));
@@ -170,6 +180,9 @@ impl App {
                         }
                         if ui.button("Sembunyikan").on_hover_text("Ekspor tetap berjalan").clicked() {
                             close = true;
+                        }
+                        if ui.button("Salin log ekspor").on_hover_text("Isi log ekspor terakhir, untuk dilaporkan ke pengembang").clicked() {
+                            ui.ctx().copy_text(crate::export::log_terakhir());
                         }
                     });
                     ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
@@ -212,6 +225,9 @@ impl App {
                     }
                     if o.error.is_some() && ui.button("Atur lagi").clicked() {
                         x.run = None;
+                    }
+                    if ui.button("Salin log ekspor").on_hover_text("Isi log ekspor terakhir, untuk dilaporkan ke pengembang").clicked() {
+                        ui.ctx().copy_text(crate::export::log_terakhir());
                     }
                     if ui.button("Tutup").clicked() {
                         close = true;
