@@ -1517,6 +1517,7 @@ impl eframe::App for App {
         }
         #[cfg(target_os = "android")]
         let terang = self.settings.theme == "light" || (self.settings.theme == "auto" && awal::fase_hari() != "malam");
+        #[cfg(target_os = "android")]
         self.bars(!terang);
         self.keys(&ctx);
         if self.full {
