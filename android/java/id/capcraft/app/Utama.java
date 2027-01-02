@@ -37,7 +37,6 @@ import android.text.InputType;
 import android.text.Selection;
 import android.util.Base64;
 import android.util.Range;
-import android.util.Size;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -236,7 +235,7 @@ public class Utama extends NativeActivity {
     private static java.util.List<MediaCodecInfo> encoderUntuk(String mime) {
         java.util.List<MediaCodecInfo> hasil = new java.util.ArrayList<>();
         try {
-            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.ALL_DECODERS).getCodecInfos()) {
+            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos()) {
                 if (!info.isEncoder()) {
                     continue;
                 }
@@ -281,7 +280,7 @@ public class Utama extends NativeActivity {
             if (vc == null || !vc.isSizeSupported(w, h)) {
                 return "0;0";
             }
-            Range<Double> r = vc.getAchievableFrameRatesForSize(new Size(w, h));
+            Range<Double> r = vc.getAchievableFrameRatesFor(w, h);
             if (r == null) {
                 return "0;0";
             }
